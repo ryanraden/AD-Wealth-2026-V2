@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AD Wealth: Strategic Playbook & GTM Dashboard</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animation Classes */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Modal Pop Animation - Optimized for Centered Modals */
+        .pop-in { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes popIn { 
+            from { opacity: 0; transform: scale(0.95) translateY(10px); } 
+            to { opacity: 1; transform: scale(1) translateY(0); } 
+        }
+
+        /* Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px; width: 20px;
+            border-radius: 50%; background: #4f46e5;
+            cursor: pointer; margin-top: -8px;
+            border: 2px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px;
+            background: #cbd5e1; border-radius: 2px;
+        }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen overflow-hidden">
+    <div id="root" class="h-full"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- DATA SOURCES ---
+        const CITY_DATA = {
+            brampton: {
+                name: "Brampton",
+                color: "blue",
+                stats: { pop: "656k", income: "$108k", age: "36.5", housing: "78% Detached" },
+                thesis: "High-Velocity Mass Affluent. Wealth is locked in real estate equity and multi-generational pooling. Opportunity: Refinance-led investment + Insurance protection.",
+                fsas: [
+                    { 
+                        code: "L6P", 
+                        name: "Sherwood Forest & Castlemore",
+                        wealth: "Affluent", 
+                        home: "$1.85M", 
+                        profile: "Multi-gen families, Logistics owners", 
+                        netWorth: "$1.85M",
+                        gap: "The 'Retained Earnings' Trap: Logistics business owners are sitting on significant corporate cash, but they face a 50.17% passive income tax rate if they invest it traditionally. They are 'Corporately Wealthy, Personally Illiquid', fearing the tax bill of withdrawing dividends.",
+                        competitor: "TD Wealth / RBC",
+                        serviceGap: "Corporate Class & CDA Optimization: We don't just 'invest the money'; we restructure the balance sheet. By using Corporate Class funds and Individual Pension Plans (IPPs), we convert taxable passive income into tax-deferred growth, preserving the Small Business Deduction limit.",
+                        strategy: "Specialized services for business owners & executives",
+                        details: "Highest concentration of business owners in Brampton. Primary need is tax-efficient extraction of retained earnings and cross-border logistics financing.",
+                        fit: { wm: 85, mtg: 95, ins: 90, pe: 65 },
+                        demographics: {
+                            hhIncomeRaw: 185, 
+                            maleIncomeRaw: 68,
+                            femaleIncomeRaw: 58,
+                            hhIncome: "$185,000",
+                            maleIncome: "$68,000",
+                            femaleIncome: "$58,000",
+                            genderGap: "16.2%",
+                            singleIncome: "$63,000",
+                            householdType: "Multi-Generational"
+                        },
+                        wealthMetrics: {
+                            investable: "$450,000",
+                            realEstateEquity: "75%",
+                            registeredAssets: "15%",
+                            nonRegistered: "10%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "High",
+                            primaryCompetitors: ["RBC Dominion", "TD Wealth", "CIBC Wood Gundy"],
+                            underserved: "Business Succession & Cross-Border"
+                        },
+                        battlePlan: {
+                            hook: "\"Are you aware that the passive income in your logistics corp is grinding down your Small Business Deduction limit?\"",
+                            wedge: "The IPP (Individual Pension Plan)",
+                            execution: "1. Audit their Corp Tax Return (T2). 2. Illustrate the 50% tax drag on GICs. 3. Implement an IPP to strip cash out as a tax-deductible expense, bypassing the passive income grind.",
+                            endgame: "Consolidate the Corporate Investment Account ($500k+) by proving you understand tax integration better than their bank."
+                        }
+                    },
+                    { 
+                        code: "L6X", 
+                        name: "Credit Valley & Heart Lake",
+                        wealth: "Upper-Middle", 
+                        home: "$1.35M", 
+                        profile: "Young professionals, Commuters", 
+                        netWorth: "$1.35M",
+                        gap: "The High-Income / Low-Liquidity Paradox: Dual-income professionals earning $250k+ are cash-flow poor due to aggressive mortgage pay-downs on $1.4M homes. They have massive 'Dead Equity' sitting in dry-wall that generates zero tax advantages.",
+                        competitor: "Big Banks",
+                        serviceGap: "The Smith Maneuver (Debt Conversion Protocol): We stop them from paying non-deductible mortgage interest. By implementing a readvanceable HELOC strategy, we systematically convert their mortgage into a tax-deductible investment loan, effectively making the CRA subsidize their home ownership.",
+                        strategy: "Comprehensive wealth optimization & insurance planning",
+                        details: "High density of medical and tech professionals commuting to Toronto. High debt loads but high income. Strategy: Turn non-deductible mortgage debt into tax-deductible investment loans.",
+                        fit: { wm: 70, mtg: 90, ins: 85, pe: 20 },
+                        demographics: {
+                            hhIncomeRaw: 165,
+                            maleIncomeRaw: 62,
+                            femaleIncomeRaw: 54,
+                            hhIncome: "$165,000",
+                            maleIncome: "$62,000",
+                            femaleIncome: "$54,000",
+                            genderGap: "17.4%",
+                            singleIncome: "$58,000",
+                            householdType: "Nuclear Family (Young)"
+                        },
+                        wealthMetrics: {
+                            investable: "$320,000",
+                            realEstateEquity: "78%",
+                            registeredAssets: "14%",
+                            nonRegistered: "8%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "Med-High",
+                            primaryCompetitors: ["TD Wealth", "RBC", "Mortgage Brokers"],
+                            underserved: "Tax-Deductible Mortgage Planning"
+                        },
+                        battlePlan: {
+                            hook: "\"You're in the top 10% of earners, so why does your mortgage feel like a lead weight? Let's make the CRA pay for your interest.\"",
+                            wedge: "Debt Restructuring (Smith Maneuver)",
+                            execution: "1. Review Mortgage Renewal date. 2. Set up a Readvanceable HELOC. 3. Systematically convert mortgage payments into tax-deductible investment loan interest.",
+                            endgame: "Capture the $1M+ mortgage renewal volume and the subsequent $200k+ investment portfolio created via the HELOC."
+                        }
+                    },
+                    { 
+                        code: "L6Y", 
+                        name: "Springdale & Credit Ridge",
+                        wealth: "Mass-Affluent", 
+                        home: "$1.1M", 
+                        profile: "Established families, tech workers", 
+                        netWorth: "$1.1M", 
+                        gap: "The 'Sandwich Generation' Squeeze: Families here are financially supporting aging parents while saving for children's university. They are woefully under-insured, meaning one critical illness event would force a liquidation of the family home.",
+                        competitor: "Big Banks / Mortgage Brokers",
+                        serviceGap: "Intergenerational Wealth Protection. Combine Critical Illness insurance for the parents (asset protection) with RESP optimization for the kids. Sell 'Peace of Mind', not ROI.",
+                        strategy: "Integrated mortgage and wealth planning",
+                        details: "Family-centric demographic. High value placed on children's education and legacy. Lead with 'Family Office' service model scaled for mass-affluent.",
+                        fit: { wm: 60, mtg: 85, ins: 90, pe: 15 },
+                        demographics: {
+                            hhIncomeRaw: 155,
+                            maleIncomeRaw: 58,
+                            femaleIncomeRaw: 50,
+                            hhIncome: "$155,000",
+                            maleIncome: "$58,000",
+                            femaleIncome: "$50,000",
+                            genderGap: "17.1%",
+                            singleIncome: "$54,000",
+                            householdType: "Established Family"
+                        },
+                        wealthMetrics: {
+                            investable: "$260,000",
+                            realEstateEquity: "80%",
+                            registeredAssets: "12%",
+                            nonRegistered: "8%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "Medium",
+                            primaryCompetitors: ["Big Banks", "Local Advisors"],
+                            underserved: "Education Savings & Estate Preservation"
+                        },
+                        battlePlan: {
+                            hook: "\"If you couldn't work for 6 months, would your parents' care and your kids' tuition still be paid?\"",
+                            wedge: "Critical Illness & Life Insurance",
+                            execution: "1. Audit current 'Mortgage Insurance' (likely junk bank insurance). 2. Replace with personal Term/CI policy. 3. Pivot savings into a Family RESP strategy.",
+                            endgame: "The 'Family CFO' status. Once you insure the breadwinners, you naturally inherit the RRSP/TFSA consolidations."
+                        }
+                    },
+                    { 
+                        code: "L6Z", 
+                        name: "Brampton East / Bovaird",
+                        wealth: "Emerging", 
+                        home: "$950k", 
+                        profile: "Business owners, older demographics", 
+                        netWorth: "$950k", 
+                        gap: "Fixed Income Yield Starvation: Retirees in this zone are heavily reliant on GICs and Bonds. With inflation remaining sticky, their real rate of return is negative. They fear stock market volatility but desperately need 7-8% cash flow to maintain their lifestyle.",
+                        competitor: "Independent Advisors",
+                        serviceGap: "Private Credit Alternatives. Replace the 4% GIC with a 9% Private Credit fund. Provide the steady income of a bond with the returns of equity, without the daily stock market rollercoaster.",
+                        strategy: "Cash flow management & retirement layering",
+                        details: "Older demographic transitioning to fixed income. Vulnerable to inflation. Strategy: High-yield alternative income funds to supplement CPP/OAS.",
+                        fit: { wm: 50, mtg: 80, ins: 75, pe: 10 },
+                         demographics: {
+                            hhIncomeRaw: 83,
+                            maleIncomeRaw: 35,
+                            femaleIncomeRaw: 29,
+                            hhIncome: "$83,115",
+                            maleIncome: "$35,418",
+                            femaleIncome: "$29,343",
+                            genderGap: "17.2%",
+                            singleIncome: "$32,500",
+                            householdType: "Retirees / Downsizers"
+                        },
+                        wealthMetrics: {
+                            investable: "$52,000",
+                            realEstateEquity: "85%",
+                            registeredAssets: "10%",
+                            nonRegistered: "5%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "Low",
+                            primaryCompetitors: ["Retail Banking", "Independents"],
+                            underserved: "Fixed Income Alternates"
+                        },
+                        battlePlan: {
+                            hook: "\"Your GICs are safe, but after inflation and taxes, you're actually losing money every year. Let's look at the 'Pension Model'.\"",
+                            wedge: "Private Credit / Mortgage Funds",
+                            execution: "1. Show the 'Inflation Gap' on their current bank statement. 2. Introduce a modest allocation (20%) to Private Credit yielding 8-10%. 3. Demonstrate the monthly cash flow difference.",
+                            endgame: "Become the retirement income specialist. Win the RRIF transfer."
+                        }
+                    }
+                ]
+            },
+            mississauga: {
+                name: "Mississauga",
+                color: "emerald",
+                stats: { pop: "717k", income: "$116k", age: "40.2", housing: "Mixed Density" },
+                thesis: "Optimized Affluence. Wealth is liquid and corporately structured. Opportunity: Tax optimization, Wealth Management, and Alternative Investments (PE).",
+                fsas: [
+                    { 
+                        code: "L5E", 
+                        name: "Lorne Park",
+                        wealth: "Ultra-HNW", 
+                        home: "$2.75M", 
+                        profile: "C-Suite Execs, Inherited Wealth", 
+                        netWorth: "$4.2M", 
+                        gap: "The Passive Income Tax Grind: UHNW clients are losing 53% of their non-registered investment returns to taxes. Banks offer 'tax-efficient' funds that are merely band-aids.",
+                        competitor: "TD Wealth / RBC",
+                        serviceGap: "Wasting Estate Freezes & Family Trusts: We implement Section 85 Estate Freezes to cap their tax liability at today's value, transferring all future growth to a Family Trust for the next generation. This isn't just investing; it's dynasty building.",
+                        strategy: "Boutique wealth management with focus on alternatives",
+                        details: "Lorne Park area. Wealth is established and liquid. Primary competitor is Private Banking. Win by offering bespoke Private Credit/Equity deals that banks can't access.",
+                        fit: { wm: 98, mtg: 40, ins: 80, pe: 95 },
+                        demographics: {
+                            hhIncomeRaw: 275,
+                            maleIncomeRaw: 115,
+                            femaleIncomeRaw: 95,
+                            hhIncome: "$275,000",
+                            maleIncome: "$115,000",
+                            femaleIncome: "$95,000",
+                            genderGap: "22.0%",
+                            singleIncome: "$105,000",
+                            householdType: "Establishment / Empty Nester"
+                        },
+                        wealthMetrics: {
+                            investable: "$1,800,000",
+                            realEstateEquity: "55%",
+                            registeredAssets: "18%",
+                            nonRegistered: "27%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "Very High",
+                            primaryCompetitors: ["Private Banking", "Family Offices", "RBC DS"],
+                            underserved: "Private Credit & Yield Enhancement"
+                        },
+                        battlePlan: {
+                            hook: "\"You've spent a lifetime building wealth. Do you want the CRA to be your primary beneficiary, or your grandchildren?\"",
+                            wedge: "The Estate Freeze (Section 85)",
+                            execution: "1. Analyze the 'Deemed Disposition' tax bill if they died today. 2. Partner with a Tax Lawyer to freeze current value. 3. Issue new growth shares to a Family Trust.",
+                            endgame: "You become the quarterback of the Family Trust, managing assets for three generations, not just one."
+                        }
+                    },
+                    { 
+                        code: "L5M", 
+                        name: "Mineola West & Credit Mills",
+                        wealth: "Affluent", 
+                        home: "$2.2M", 
+                        profile: "Medical professionals, Senior VPs", 
+                        netWorth: "$2.2M", 
+                        gap: "The Professional Corporation Ceiling: Doctors and Lawyers in this zone have maxed out RRSPs and are accumulating 'lazy capital' inside their PCs. They are hesitant to invest it because it triggers the passive income rules that claw back their Small Business Deduction.",
+                        competitor: "TD Wealth / Independents",
+                        serviceGap: "Corporate Owned Life Insurance (COLI) as an Asset Class: We utilize the PAR (Participating Account) inside a Whole Life policy. This shelters the surplus cash from tax, allows it to grow tax-free, and creates a massive Capital Dividend Account (CDA) credit to extract funds tax-free upon retirement.",
+                        strategy: "Private equity and alternative investment expertise",
+                        details: "Credit Mills/Mineola. High concentration of doctors/lawyers. Pain point is high marginal tax rate on passive investment income inside corporations.",
+                        fit: { wm: 90, mtg: 70, ins: 75, pe: 85 },
+                        demographics: {
+                            hhIncomeRaw: 195,
+                            maleIncomeRaw: 68,
+                            femaleIncomeRaw: 59,
+                            hhIncome: "$195,000",
+                            maleIncome: "$68,000",
+                            femaleIncome: "$59,000",
+                            genderGap: "17.0%",
+                            singleIncome: "$63,500",
+                            householdType: "Professional Dual-Income"
+                        },
+                        wealthMetrics: {
+                            investable: "$520,000",
+                            realEstateEquity: "72%",
+                            registeredAssets: "17%",
+                            nonRegistered: "11%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "High",
+                            primaryCompetitors: ["TD Wealth", "CIBC", "Boutique Firms"],
+                            underserved: "Corporate Tax Strategy (Med Pro)"
+                        },
+                        battlePlan: {
+                            hook: "\"Your Professional Corp is leaking money. Every dollar of investment income you earn is taxed at 50% immediately. There is a better vault.\"",
+                            wedge: "Corporate Insured Retirement Plan (CIRP)",
+                            execution: "1. Calculate the 'Grind' on their Small Business Deduction. 2. Move surplus cash into a Whole Life policy. 3. Show the tax-free compounding vs. the taxable alternative.",
+                            endgame: "Manage the Corp's entire liquidity bucket and secure the life insurance commission revenue."
+                        }
+                    },
+                    { 
+                        code: "L5H", 
+                        name: "Gordon Woods",
+                        wealth: "Affluent", 
+                        home: "$2.4M", 
+                        profile: "Old Wealth, Established Professionals", 
+                        netWorth: "$2.4M", 
+                        gap: "The Liquidity Event Panic: Business owners here are approaching a sale/exit. They are about to receive a $5M-$10M windfall and are terrified of 'wealth destruction' post-sale due to inflation and taxes.",
+                        competitor: "TD Wealth / RBC",
+                        serviceGap: "Pre-Sale Purification & QSBC Planning: We don't wait for the cheque. We structure an Individual Pension Plan (IPP) today to 'purify' the OpCo shares, ensuring they qualify for the $1M Lifetime Capital Gains Exemption (LCGE) before the letter of intent is even signed.",
+                        strategy: "Specialized estate and trust planning",
+                        details: "Gordon Woods. Aging demographic with significant unrealized capital gains. Strategy: 'The 100-Year Plan' estate planning seminar/consultation.",
+                        fit: { wm: 95, mtg: 30, ins: 85, pe: 75 },
+                        demographics: {
+                            hhIncomeRaw: 205,
+                            maleIncomeRaw: 70,
+                            femaleIncomeRaw: 61,
+                            hhIncome: "$205,000",
+                            maleIncome: "$70,000",
+                            femaleIncome: "$61,000",
+                            genderGap: "17.0%",
+                            singleIncome: "$65,500",
+                            householdType: "Old Wealth / Retired Execs"
+                        },
+                        wealthMetrics: {
+                            investable: "$580,000",
+                            realEstateEquity: "71%",
+                            registeredAssets: "17%",
+                            nonRegistered: "12%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "High",
+                            primaryCompetitors: ["RBC DS", "TD Wealth", "Private Managers"],
+                            underserved: "Intergenerational Wealth Transfer"
+                        },
+                        battlePlan: {
+                            hook: "\"You've built the business. Are you ready to sell it? If we don't 'purify' your shares today, you could lose your $1M Capital Gains Exemption.\"",
+                            wedge: "Lifetime Capital Gains Exemption (LCGE) Planning",
+                            execution: "1. Review OpCo assets for 'passive' taint. 2. Move non-active assets to a HoldCo or IPP. 3. Ensure QSBC (Qualified Small Business Corp) status is met 24 months pre-sale.",
+                            endgame: "You become the steward of the post-sale liquidity ($2M-$10M windfall)."
+                        }
+                    },
+                    { 
+                        code: "L5N", 
+                        name: "Credit Mills (Extended)",
+                        wealth: "Mass-Affluent", 
+                        home: "$1.95M", 
+                        profile: "Dual-income corp managers", 
+                        netWorth: "$1.95M", 
+                        gap: "The Executive Compensation Maze: Senior managers here hold massive concentration risk in their employer's stock (RSUs, Options). They are over-taxed on vesting and under-diversified in their portfolios.",
+                        competitor: "Big Banks / Independents",
+                        serviceGap: "Structured Diversification & Flow-Through Shares: We implement a systematic collar strategy to protect their concentrated position while it vests, and then use Flow-Through Shares to offset the massive tax bill triggered when RSUs vest, effectively converting tax dollars into investment assets.",
+                        strategy: "Integrated wealth planning with business advisory",
+                        details: "Lisgar/Meadowvale. Dual income, high tax bracket. Need 'Pension-style' management for personal assets.",
+                        fit: { wm: 80, mtg: 85, ins: 85, pe: 40 },
+                        demographics: {
+                            hhIncomeRaw: 180,
+                            maleIncomeRaw: 65,
+                            femaleIncomeRaw: 56,
+                            hhIncome: "$180,000",
+                            maleIncome: "$65,000",
+                            femaleIncome: "$56,000",
+                            genderGap: "16.0%",
+                            singleIncome: "$60,500",
+                            householdType: "Corporate Managers"
+                        },
+                        wealthMetrics: {
+                            investable: "$460,000",
+                            realEstateEquity: "73%",
+                            registeredAssets: "16%",
+                            nonRegistered: "11%"
+                        },
+                        competitiveLandscape: {
+                            saturation: "Med-High",
+                            primaryCompetitors: ["Big Banks", "Independents"],
+                            underserved: "Business Advisory Integration"
+                        },
+                        battlePlan: {
+                            hook: "\"You are 'All-In' on your employer. If the company stock drops and you lose your job, you lose twice. Let's build a lifeboat.\"",
+                            wedge: "Concentrated Stock Strategies (Collar/Protective Put)",
+                            execution: "1. Map out vesting schedules. 2. Implement an auto-sell rule for vesting RSUs. 3. Reallocate proceeds into diversified Global Private Equity to detach from public market beta.",
+                            endgame: "Management of the full executive compensation package and eventual retirement rollover."
+                        }
+                    }
+                ]
+            }
+        };
+
+        const COMPETITORS = [
+            { 
+                name: "TD Wealth", 
+                type: "Incumbent", 
+                vuln: 13.92, 
+                strength: "The 'Vault' Effect: Massive branch network creates default trust. Clients equate physical presence with financial safety, often confusing 'big' with 'good'. Their strength is inertia—clients stay because moving feels risky.", 
+                weakness: "The 'Mediocrity' Engine: Advisors are constrained by Approved Product Lists (APLs) that force them to place clients in 20-30 mutual funds to mimic the index. They charge active management fees (2.2%) for what is essentially a closet index fund. Zero alpha, high cost.", 
+                tactic: "The 'Active Share' Audit. Take their current statement. Show them they own 3,000 stocks and are just paying high fees for average returns. Pivot to Private Equity (uncorrelated alpha).",
+                killSheet: {
+                    wedge: "Private Equity / Alternative Assets",
+                    script: "\"Your portfolio holds 4,500 stocks. You don't have an investment strategy; you have an expensive index fund. We use Private Equity to detach from public market volatility.\"",
+                    trap: "The 'Safety' Trap: Clients believe holding many funds is safe. In reality, they are over-exposed to the same 5 big tech stocks across all funds.",
+                    counter: "Concentrated High-Conviction Portfolio + 25% Private Markets (Real Estate/Credit)."
+                }
+            },
+            { 
+                name: "Big Banks (Generic)", 
+                type: "Commodity", 
+                vuln: 9.49, 
+                strength: "The 'Golden Handcuffs' of Lending: Deep integration of mortgage, credit cards, and HELOCs makes leaving feel administratively impossible. They win on friction, not performance.", 
+                weakness: "The 'Quota' Trap: Advisors are compensated on 'Net New Assets' and product sales, not tax efficiency. This leads to 'shoehorning' clients into high-MER proprietary funds regardless of whether it makes sense for their tax situation (e.g., interest income in non-reg accounts).", 
+                tactic: "The 'Tax Alpha' Pivot. Shift the conversation from 'Returns' (commodity) to 'After-Tax Cash Flow' (expertise). Banks ignore the tax drag on non-registered accounts.",
+                killSheet: {
+                    wedge: "Advanced Tax Planning (Corporate Class)",
+                    script: "\"Your bank is great at lending you money, but terrible at saving you tax. Your investment returns are being eroded by a 53% marginal tax rate. Let's fix the structure first.\"",
+                    trap: "The 'Convenience' Trap: Keeping investments where you bank is easy, but it costs you 1-2% annually in lost tax efficiency.",
+                    counter: "Holistic Tax-Integrated Planning (working with their CPA)."
+                }
+            },
+            { 
+                name: "Independent Advisors", 
+                type: "Fragmented", 
+                vuln: 8.40, 
+                strength: "The 'Friendship' Moat: High emotional switching costs. Clients stick with underperforming advisors because they 'like them' or have a 20-year history. It's a relationship based on familiarity, not fiduciary excellence.", 
+                weakness: "The 'Retail' Ceiling: They lack the AUM scale to access institutional-grade Private Credit, Infrastructure, or direct Private Equity. They are forcing UHNW clients into retail-grade products, leaving 2-3% of yield on the table compared to pension-style investing.", 
+                tactic: "The 'Institutional Access' Play. Position yourself not as 'another advisor', but as a gateway to institutional-grade deal flow (Private Credit/Infrastructure) they can't access.",
+                killSheet: {
+                    wedge: "Institutional-Grade Private Credit",
+                    script: "\"Your current advisor is a great relationship manager, but do they have access to the $50M Private Credit deals that the pension funds are buying? We do.\"",
+                    trap: "The 'Friendship' Trap: The client stays because they like the advisor, even though the portfolio is underperforming due to lack of access to modern asset classes.",
+                    counter: "The 'Family Office' Model: We bring the institutional deal flow of a pension fund to the private client."
+                }
+            }
+        ];
+
+        // --- HELPER COMPONENT ---
+        const CityToggle = ({ city, setCity, onToggle, className = "" }) => (
+            <div className={`flex bg-white rounded-lg shadow-sm border border-slate-200 p-1 ${className}`}>
+                {['brampton', 'mississauga'].map(c => (
+                    <button
+                        key={c}
+                        onClick={() => { setCity(c); if(onToggle) onToggle(); }}
+                        className={`px-4 py-2 text-sm font-medium rounded-md transition-all flex-1 ${
+                            city === c ? 'bg-slate-800 text-white shadow' : 'text-slate-500 hover:text-slate-900'
+                        }`}
+                    >
+                        {CITY_DATA[c].name}
+                    </button>
+                ))}
+            </div>
+        );
+
+        // --- COMPONENTS ---
+
+        const Modal = ({ isOpen, onClose, title, children }) => {
+            const contentRef = useRef(null);
+
+            // Prevent body scroll when modal is open
+            useEffect(() => {
+                if (isOpen) {
+                    // Capture current scroll position
+                    const scrollY = window.scrollY;
+                    document.body.style.position = 'fixed';
+                    document.body.style.width = '100%';
+                    document.body.style.top = `-${scrollY}px`;
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    // Restore scroll position
+                    const scrollY = document.body.style.top;
+                    document.body.style.position = '';
+                    document.body.style.width = '';
+                    document.body.style.top = '';
+                    document.body.style.overflow = '';
+                    window.scrollTo(0, parseInt(scrollY || '0') * -1);
+                }
+                return () => { 
+                    document.body.style.position = '';
+                    document.body.style.width = '';
+                    document.body.style.top = '';
+                    document.body.style.overflow = '';
+                };
+            }, [isOpen]);
+
+            // Reset internal scroll on open
+            useEffect(() => {
+                if (isOpen && contentRef.current) {
+                    contentRef.current.scrollTop = 0;
+                }
+            }, [isOpen]);
+
+            if (!isOpen) return null;
+            
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center sm:p-6" role="dialog" aria-modal="true">
+                    {/* Backdrop */}
+                    <div 
+                        className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" 
+                        onClick={onClose}
+                    ></div>
+
+                    {/* Modal Card 
+                        Mobile: h-[100dvh] w-full (Full Screen App-Like View)
+                        Desktop: h-auto max-h-[92dvh] max-w-5xl rounded-2xl (Centered Card)
+                    */}
+                    <div className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[92dvh] sm:max-w-5xl bg-white sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden pop-in border-0 sm:border border-slate-200">
+                        {/* Header - Fixed at Top */}
+                        <div className="bg-slate-50 px-5 py-4 md:px-6 border-b border-slate-100 flex justify-between items-center shrink-0 z-20 shadow-sm">
+                            <h3 className="text-base md:text-lg font-bold text-slate-900 line-clamp-1 mr-4 leading-tight">{title}</h3>
+                            <button 
+                                onClick={onClose} 
+                                className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-500 hover:border-red-200 transition-all active:scale-95 flex-shrink-0 shadow-sm"
+                            >
+                                <i className="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                        </div>
+
+                        {/* Content - Scrollable Middle Area */}
+                        <div ref={contentRef} className="flex-1 overflow-y-auto overscroll-contain bg-white relative z-10 scroll-smooth">
+                            <div className="p-5 md:p-8 space-y-6">
+                                {children}
+                            </div>
+                        </div>
+
+                        {/* Footer - Fixed at Bottom */}
+                        <div className="bg-slate-50 px-5 py-4 md:px-6 border-t border-slate-100 shrink-0 z-20">
+                            <button 
+                                onClick={onClose} 
+                                className="w-full bg-indigo-600 text-white font-bold py-3.5 rounded-xl hover:bg-indigo-700 transition-all shadow-md shadow-indigo-200 flex items-center justify-center gap-2 active:scale-[0.98] text-sm md:text-base tracking-wide uppercase"
+                            >
+                                <span>Return to Dashboard</span>
+                                <i className="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Sidebar = ({ activeTab, setActiveTab, mobileMenuOpen, setMobileMenuOpen }) => {
+            const tabs = [
+                { id: 'exec', icon: 'fa-chart-pie', label: 'Executive Snapshot' },
+                { id: 'map', icon: 'fa-map-location-dot', label: 'Postal Code Intelligence' },
+                { id: 'drill', icon: 'fa-layer-group', label: 'Age & Wealth Drilldown' },
+                { id: 'matrix', icon: 'fa-table-cells', label: 'Strategic Attack Matrix' },
+                { id: 'sim', icon: 'fa-sliders', label: 'GTM Strategy Simulator' },
+                { id: 'risk', icon: 'fa-shield-virus', label: 'Risk & SWOT Analysis' },
+                { id: 'playbook', icon: 'fa-list-check', label: 'Operator Playbook' },
+            ];
+
+            return (
+                <>
+                    {mobileMenuOpen && (
+                        <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-40 md:hidden transition-opacity" onClick={() => setMobileMenuOpen(false)}></div>
+                    )}
+                    <aside className={`fixed inset-y-0 left-0 z-50 w-72 bg-[#0f172a] text-slate-300 transform transition-transform duration-300 ease-out ${mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'} md:relative md:translate-x-0 border-r border-slate-800 flex flex-col`}>
+                        <div className="h-16 flex items-center px-6 border-b border-slate-800 bg-[#0f172a]">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                                    <span className="font-bold text-white text-sm">AD</span>
+                                </div>
+                                <div>
+                                    <h1 className="text-white font-bold text-sm tracking-tight leading-none">AD Wealth</h1>
+                                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Strategic Suite</span>
+                                </div>
+                            </div>
+                            <button onClick={() => setMobileMenuOpen(false)} className="md:hidden ml-auto text-slate-400 hover:text-white transition-colors"><i className="fa-solid fa-xmark text-lg"></i></button>
+                        </div>
+                        <nav className="flex-1 overflow-y-auto py-6 px-3 space-y-1">
+                            <div className="px-3 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Main Menu</div>
+                            {tabs.map(tab => {
+                                const isActive = activeTab === tab.id;
+                                return (
+                                    <button key={tab.id} onClick={() => { setActiveTab(tab.id); setMobileMenuOpen(false); }} className={`group w-full flex items-center px-3 py-2.5 rounded-md text-sm font-medium transition-all duration-200 relative ${isActive ? 'bg-gradient-to-r from-indigo-500/10 to-transparent text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'}`}>
+                                        {isActive && <div className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-indigo-500 rounded-r-full shadow-[0_0_8px_rgba(99,102,241,0.5)]"></div>}
+                                        <div className={`w-8 h-8 flex items-center justify-center rounded-lg mr-3 transition-colors ${isActive ? 'text-indigo-400' : 'text-slate-500 group-hover:text-slate-300'}`}><i className={`fa-solid ${tab.icon} text-base`}></i></div>
+                                        {tab.label}
+                                    </button>
+                                );
+                            })}
+                        </nav>
+                    </aside>
+                </>
+            );
+        };
+
+        const ExecutiveSnapshot = ({ city, setCity }) => {
+            const data = CITY_DATA[city];
+            const [scenario, setScenario] = useState('baseline');
+            const multipliers = { baseline: 1, worst: 0.8, best: 1.25 };
+            const m = multipliers[scenario];
+            const [activeMetricTooltip, setActiveMetricTooltip] = useState(null);
+
+            // SNAPSHOT_DETAILS: The rich data structure for the Modals
+            const SNAPSHOT_DETAILS = {
+                brampton: {
+                    market: {
+                        title: "Market Thesis: The Velocity Arbitrage",
+                        stats: [
+                            { label: "Growth Rate", val: "4.2% (High)" },
+                            { label: "Target Segment", val: "Mass-Affluent" },
+                            { label: "Key Driver", val: "Mortgage Refi" },
+                            { label: "Competition", val: "Fragmented" }
+                        ],
+                        profile: "Brampton represents a structural arbitrage opportunity. While incumbents (TD/RBC) treat it as a generic retail market, the data reveals a high-velocity economy driven by logistics business owners (L6P) and dual-income professionals (L6X). Wealth here is illiquid—trapped in $1.8M homes—creating a massive demand for debt restructuring services.",
+                        gap: "Service Gap: The 'Squeezed Middle' earning $180k+ HH income are serviced by call centers, not advisors. They have complex needs (cash flow, debt mgmt) but receive generic product sales.",
+                        strategy: "Attack Strategy: Position as the 'Family CFO'. Use the Smith Maneuver and insurance structuring to unlock home equity for investment. Lead with education on tax-deductibility of interest.",
+                        details: "Focus on the 30-45 demographic who are asset-rich (real estate) but cash-flow constrained."
+                    },
+                    revenue: {
+                        title: "Revenue Engine: High-Velocity Volume",
+                        stats: [
+                            { label: "Avg Revenue/HH", val: "$4,800" },
+                            { label: "Trans. Speed", val: "3 Weeks" },
+                            { label: "Cross-Sell", val: "2.4 Products" },
+                            { label: "Primary Rev", val: "Ins. + Refi" }
+                        ],
+                        profile: "Revenue in Brampton is driven by transaction volume and cross-selling. The 2026 mortgage renewal wall is the catalyst. By refinancing high-interest debt into tax-efficient structures, you generate immediate commission revenue (Mortgage + Insurance) while seeding the AUM pipeline.",
+                        gap: "The Efficiency Gap: Competitors take 6-8 weeks to process complex files. A streamlined digital process captures the 'I need it now' logistics owner demographic.",
+                        strategy: "Strategy: 'The Cash Damming Protocol'. Target L6P trucking/logistics owners. Show them how to make their personal mortgage interest tax-deductible against their corporation.",
+                        details: "High upfront revenue from Insurance/Mortgage, transitioning to AUM as equity is liquidated."
+                    },
+                    clients: {
+                        title: "Client Acquisition: The Mass-Affluent",
+                        stats: [
+                            { label: "Target Age", val: "30-45" },
+                            { label: "HH Income", val: "$145k+" },
+                            { label: "Acq. Cost", val: "$350" },
+                            { label: "Key Persona", val: "Logistics Owner" }
+                        ],
+                        profile: "The target is the 'Rising Mass-Affluent' family in L6Y/L6X. They are younger, diverse, and aggressively scaling their net worth. They value speed, digital access, and 'Family Office' style advice that usually requires $5M+ net worth.",
+                        gap: "Trust Gap: This demographic relies heavily on community referrals and skepticism of big banks. They are under-insured despite high debt loads.",
+                        strategy: "Strategy: Leverage the 16.2% Gender Income Gap. Market specifically to the female decision-maker regarding 'Family Security' and 'Education Funding' to bypass the gatekeeper.",
+                        details: "Target 650 Households. Use digital ads + community seminars."
+                    },
+                    aum: {
+                        title: "AUM Growth: Equity Conversion",
+                        stats: [
+                            { label: "Home Equity", val: "78% of NW" },
+                            { label: "Investable", val: "$320k Avg" },
+                            { label: "Conv. Rate", val: "15%" },
+                            { label: "Growth", val: "Fast" }
+                        ],
+                        profile: "Brampton's wealth is not in cash; it's in concrete. With 78% of net worth tied up in real estate (Avg $1.35M-$1.85M), the AUM play is strictly about 'Unlocking Equity'. Clients do not have $500k sitting in a bank account; they have it in their walls.",
+                        gap: "Liquidity Gap: Clients are 'House Poor'. They have high net worth but low liquidity for investments.",
+                        strategy: "Strategy: Systematize the conversion of home equity into investment portfolios using leveraged investing (where suitable). Turn a $1.8M home into a $500k investment portfolio.",
+                        details: "AUM growth is a lagging indicator here. It follows the refinancing event."
+                    }
+                },
+                mississauga: {
+                    market: {
+                        title: "Market Thesis: The Depth Play",
+                        stats: [
+                            { label: "Growth Rate", val: "2.1% (Stable)" },
+                            { label: "Target Segment", val: "Ultra-HNW" },
+                            { label: "Key Driver", val: "Corp. Planning" },
+                            { label: "Competition", val: "Entrenched" }
+                        ],
+                        profile: "Mississauga (L5E/L5M) is a mature wealth market. The money is 'Old', liquid, and often held in corporate structures. The opportunity is not creation, but optimization. High-Net-Worth individuals here are over-served by banks but under-served on sophisticated tax/estate planning.",
+                        gap: "Sophistication Gap: Incumbent bank advisors are generalists. They lack the specialized knowledge to handle Complex Corporate Wind-ups, Estate Freezes, and Private Equity allocations.",
+                        strategy: "Attack Strategy: The 'Private Family Office'. Lead with non-investment services: Tax Minimization, Estate Transfer, and Philanthropy. The AUM follows the trust.",
+                        details: "Low volume, high margin. Win on technical competence and exclusivity."
+                    },
+                    revenue: {
+                        title: "Revenue Engine: High-Margin Advisory",
+                        stats: [
+                            { label: "Avg Fee/HH", val: "$8,500" },
+                            { label: "Recurring", val: "85%" },
+                            { label: "Alts Alloc.", val: "25%" },
+                            { label: "Margin", val: "High" }
+                        ],
+                        profile: "Revenue is derived from depth. A single client in Lorne Park (L5E) generates the revenue of 4 Brampton clients. Fees are generated from AUM (1%), Planning Fees ($5k+), and Performance Fees on Private Equity deals.",
+                        gap: "Yield Gap: Wealthy clients are stuck in 60/40 mutual fund portfolios yielding 6%. They crave the 12-15% yields available in Private Credit/Equity but lack access.",
+                        strategy: "Strategy: 'The Yield Hunter'. Displace the bank's fixed income allocation with superior Private Credit solutions. This acts as the wedge to move the entire portfolio.",
+                        details: "Focus on 'Retained Earnings' extraction for medical professionals in L5M."
+                    },
+                    clients: {
+                        title: "Client Acquisition: The Establishment",
+                        stats: [
+                            { label: "Target Age", val: "50-65" },
+                            { label: "Net Worth", val: "$2.75M+" },
+                            { label: "Acq. Cost", val: "$800" },
+                            { label: "Key Persona", val: "Medical/Exec" }
+                        ],
+                        profile: "The target is the 'Exit Stage' Business Owner or Senior Executive in Gordon Woods (L5H). They are thinking about legacy, tax efficiency, and succession. They are skeptical and moved only by peer referral.",
+                        gap: "Relationship Gap: They feel like a 'number' at the big banks. They want a relationship where the advisor knows their children's names and their accountant personally.",
+                        strategy: "Strategy: 'The Professional Moat'. Do not market directly. Market to their centers of influence (Tax Lawyers, Accountants). Become the technical expert the experts rely on.",
+                        details: "Target 480 Households. Use intimate dinners and professional referrals."
+                    },
+                    aum: {
+                        title: "AUM Growth: Portfolio Consolidation",
+                        stats: [
+                            { label: "Liquidity", val: "High" },
+                            { label: "Investable", val: "$1.2M Avg" },
+                            { label: "Wallet Share", val: "Need 100%" },
+                            { label: "Stability", val: "Very High" }
+                        ],
+                        profile: "Mississauga clients are liquid. They have $1M-$5M in investable assets spread across 2-3 institutions. The goal is consolidation. Winning the primary relationship means capturing 100% of the wallet share.",
+                        gap: "Performance Gap: Their current portfolios track the index (minus fees). They are paying active fees for passive performance.",
+                        strategy: "Strategy: 'The Endowment Model'. Pitch an institutional-style portfolio (Public Markets + Private Equity + Real Assets) that mimics the Canada Pension Plan (CPP).",
+                        details: "Rapid AUM scaling by consolidating fragmented accounts."
+                    }
+                }
+            };
+
+            const snapshotMetrics = city === 'brampton'
+                ? { 
+                    revenue: 3.2, 
+                    clients: 650, 
+                    aum: 18.5, 
+                    desc: "Volume-Driven",
+                    marketTitle: "Mass-Affluent Strategy: High Velocity",
+                  }
+                : { 
+                    revenue: 4.1, 
+                    clients: 480, 
+                    aum: 28.5, 
+                    desc: "Depth-Driven",
+                    marketTitle: "UHNW Strategy: High Yield Depth",
+                  };
+            
+            // Function to render the rich modal content
+            const renderModalContent = () => {
+                if (!activeMetricTooltip) return null;
+                const details = SNAPSHOT_DETAILS[city][activeMetricTooltip];
+                
+                return (
+                    <div className="space-y-6">
+                        <div className="bg-slate-50 p-5 rounded-xl border border-slate-100">
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4"><i className="fa-solid fa-layer-group mr-2"></i> Strategic Context</h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-4">
+                                {details.stats.map((stat, idx) => (
+                                    <div key={idx}>
+                                        <div className="text-slate-400 text-xs uppercase mb-1">{stat.label}</div>
+                                        <div className="font-bold text-slate-800 text-lg">{stat.val}</div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="pt-4 border-t border-slate-200 text-sm text-slate-600 leading-relaxed">
+                                <strong>Profile:</strong> {details.profile}
+                            </div>
+                        </div>
+                        <div>
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">The Opportunity Gap</h4>
+                            <p className="text-sm text-slate-700 bg-red-50 p-4 rounded-lg border border-red-100 flex items-start">
+                                <i className="fa-solid fa-bullseye text-red-500 mr-3 mt-1 shrink-0"></i>
+                                <span>{details.gap}</span>
+                            </p>
+                        </div>
+                        <div>
+                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Attack Strategy</h4>
+                            <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+                                <div className="flex items-start mb-2">
+                                    <i className="fa-solid fa-check text-emerald-600 mr-3 mt-1 shrink-0"></i>
+                                    <span className="font-bold text-emerald-900 text-sm">{details.strategy}</span>
+                                </div>
+                                <p className="text-sm text-slate-700 ml-7">{details.details}</p>
+                            </div>
+                        </div>
+                        <div className="bg-indigo-50 p-4 rounded-lg border border-indigo-100 flex items-center justify-between">
+                            <span className="text-xs font-bold text-indigo-800 uppercase">Data Source</span>
+                            <span className="text-xs text-indigo-600">AD Wealth Enhanced Intelligence Analysis (2026)</span>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="fade-in space-y-6">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 className="text-2xl font-bold text-slate-900">Executive Snapshot</h2>
+                            <p className="text-slate-500">Market Opportunity Analysis: {data.name} Region</p>
+                        </div>
+                        <CityToggle city={city} setCity={setCity} />
+                    </div>
+                    <div className={`p-6 rounded-xl border-l-4 shadow-sm bg-white ${city === 'brampton' ? 'border-blue-500' : 'border-emerald-500'}`}>
+                        <h3 className="font-bold text-lg mb-2 flex items-center"><i className="fa-solid fa-lightbulb text-yellow-500 mr-2"></i> Opportunity Thesis</h3>
+                        <p className="text-slate-700 leading-relaxed">{data.thesis}</p>
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {[{ label: "Population", val: data.stats.pop }, { label: "Med. Household Inc.", val: data.stats.income }, { label: "Avg Age", val: data.stats.age }, { label: "Housing Mix", val: data.stats.housing }].map((stat, idx) => (
+                            <div key={idx} className="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                                <div className="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-1">{stat.label}</div>
+                                <div className="text-xl font-bold text-slate-800">{stat.val}</div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div className="flex justify-between items-center mb-4">
+                            <span 
+                                className="text-sm font-bold text-slate-700 flex items-center cursor-pointer hover:text-indigo-600 transition-colors group"
+                                onClick={() => setActiveMetricTooltip('market')}
+                            >
+                                Projected Market Capture (Annual) <i className="fa-solid fa-arrow-up-right-from-square ml-2 text-slate-400 group-hover:text-indigo-500 text-xs"></i>
+                            </span>
+                            <div className="space-x-2">
+                                {['baseline', 'worst', 'best'].map(s => (
+                                    <button key={s} onClick={() => setScenario(s)} className={`px-3 py-1 text-xs rounded-full border ${scenario === s ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}`}>{s.charAt(0).toUpperCase() + s.slice(1)}</button>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            
+                            {/* Revenue Card with Tooltip */}
+                            <div className="bg-white p-4 rounded-lg border border-slate-200 relative group cursor-pointer hover:border-emerald-300 hover:shadow-md transition-all" onClick={() => setActiveMetricTooltip('revenue')}>
+                                <div className="absolute top-2 right-2 text-slate-300 group-hover:text-emerald-500"><i className="fa-solid fa-magnifying-glass-plus"></i></div>
+                                <div className="text-xs text-slate-500 uppercase font-bold tracking-wide">Revenue Potential</div>
+                                <div className="text-2xl font-bold text-emerald-600 mt-1">${(snapshotMetrics.revenue * m).toFixed(1)}M</div>
+                                <div className="text-[10px] text-slate-400 mt-1">{snapshotMetrics.desc}</div>
+                            </div>
+
+                            {/* Clients Card with Tooltip */}
+                            <div className="bg-white p-4 rounded-lg border border-slate-200 relative group cursor-pointer hover:border-blue-300 hover:shadow-md transition-all" onClick={() => setActiveMetricTooltip('clients')}>
+                                <div className="absolute top-2 right-2 text-slate-300 group-hover:text-blue-500"><i className="fa-solid fa-magnifying-glass-plus"></i></div>
+                                <div className="text-xs text-slate-500 uppercase font-bold tracking-wide">Client Acquisition</div>
+                                <div className="text-2xl font-bold text-blue-600 mt-1">{Math.round(snapshotMetrics.clients * m)} HHs</div>
+                                <div className="text-[10px] text-slate-400 mt-1">Households</div>
+                            </div>
+
+                            {/* AUM Card with Tooltip */}
+                            <div className="bg-white p-4 rounded-lg border border-slate-200 relative group cursor-pointer hover:border-purple-300 hover:shadow-md transition-all" onClick={() => setActiveMetricTooltip('aum')}>
+                                <div className="absolute top-2 right-2 text-slate-300 group-hover:text-purple-500"><i className="fa-solid fa-magnifying-glass-plus"></i></div>
+                                <div className="text-xs text-slate-500 uppercase font-bold tracking-wide">AUM Growth</div>
+                                <div className="text-2xl font-bold text-purple-600 mt-1">${(snapshotMetrics.aum * m).toFixed(1)}M</div>
+                                <div className="text-[10px] text-slate-400 mt-1">Year 1 Estimate</div>
+                            </div>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-3 italic text-center">*Based on Integrated Multi-Channel Strategy performance (99% success rate).</p>
+                    </div>
+
+                    {/* Updated to use large Modal component for "Postal Code Look" */}
+                    <Modal 
+                        isOpen={!!activeMetricTooltip} 
+                        onClose={() => setActiveMetricTooltip(null)} 
+                        title={activeMetricTooltip ? SNAPSHOT_DETAILS[city][activeMetricTooltip].title : ""}
+                    >
+                        {renderModalContent()}
+                    </Modal>
+                </div>
+            );
+        };
+
+        const PostalMap = ({ city, setCity }) => {
+            const fsas = CITY_DATA[city].fsas;
+            const [selectedFSA, setSelectedFSA] = useState(null);
+
+            return (
+                <div className="fade-in h-full flex flex-col">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <h2 className="text-2xl font-bold text-slate-900">Wealth Concentration Map: {CITY_DATA[city].name}</h2>
+                        <div className="mt-4 md:mt-0">
+                            <CityToggle city={city} setCity={setCity} onToggle={() => setSelectedFSA(null)} />
+                        </div>
+                    </div>
+                    {/* MODIFIED: Changed lg:grid-cols-4 to lg:grid-cols-2 for 2x2 grid on desktop */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-6">
+                        {fsas.map(fsa => (
+                            <div key={fsa.code} onClick={() => setSelectedFSA(fsa)} className={`cursor-pointer p-6 rounded-xl border transition-all hover:shadow-md ${selectedFSA?.code === fsa.code ? 'bg-slate-800 text-white border-slate-800' : 'bg-white border-slate-200 hover:border-indigo-400'}`}>
+                                <div className="flex justify-between items-start mb-4">
+                                    <span className="text-2xl font-bold">{fsa.code}</span>
+                                    <span className={`px-2 py-1 rounded text-xs font-bold ${selectedFSA?.code === fsa.code ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-600'}`}>{fsa.wealth}</span>
+                                </div>
+                                <div className="space-y-2 text-sm">
+                                    <div className="flex items-center"><i className="fa-solid fa-house w-6 opacity-70 mr-2"></i> {fsa.home}</div>
+                                    <div className="flex items-center"><i className="fa-solid fa-user-group w-6 opacity-70 mr-2"></i> {fsa.profile.split(',')[0]}...</div>
+                                    <div className="mt-4 pt-2 border-t border-slate-700/20 text-xs opacity-80 flex items-center font-semibold text-indigo-500"><i className="fa-solid fa-arrow-right mr-1"></i> Tap for Attack Strategy</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <Modal isOpen={!!selectedFSA} onClose={() => setSelectedFSA(null)} title={selectedFSA ? `Deep Dive: ${selectedFSA.code} - ${selectedFSA.name}` : ''}>
+                        {selectedFSA && (
+                            <div className="space-y-8">
+                                {/* Header Summary */}
+                                <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <div className="flex items-center gap-3">
+                                            <div className="bg-slate-900 text-white p-3 rounded-lg"><i className="fa-solid fa-city text-xl"></i></div>
+                                            <div>
+                                                <h4 className="font-bold text-lg text-slate-900">{selectedFSA.name}</h4>
+                                                <span className="text-xs text-slate-500 uppercase font-semibold tracking-wider">Primary Profile: {selectedFSA.householdType}</span>
+                                            </div>
+                                        </div>
+                                        <span className="px-3 py-1 bg-indigo-100 text-indigo-800 text-sm font-bold rounded-full">{selectedFSA.wealth}</span>
+                                    </div>
+                                    <p className="text-sm text-slate-600 leading-relaxed border-t border-slate-200 pt-4 mt-2">
+                                        {selectedFSA.details}
+                                    </p>
+                                </div>
+
+                                {/* Demographics Grid */}
+                                <div>
+                                    <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center"><i className="fa-solid fa-users mr-2"></i> Income & Demographics</h4>
+                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                                        <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                            <div className="text-xs text-slate-400 uppercase mb-1">Avg Household Income</div>
+                                            <div className="text-lg font-bold text-slate-800">{selectedFSA.demographics.hhIncome}</div>
+                                        </div>
+                                        <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                            <div className="text-xs text-slate-400 uppercase mb-1">Avg Male Income</div>
+                                            <div className="text-lg font-bold text-blue-600">{selectedFSA.demographics.maleIncome}</div>
+                                        </div>
+                                        <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                                            <div className="text-xs text-slate-400 uppercase mb-1">Avg Female Income</div>
+                                            <div className="text-lg font-bold text-purple-600">{selectedFSA.demographics.femaleIncome}</div>
+                                        </div>
+                                        <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm relative overflow-hidden">
+                                            <div className="absolute top-0 right-0 p-1"><i className="fa-solid fa-venus-mars text-slate-100 text-4xl"></i></div>
+                                            <div className="relative z-10">
+                                                <div className="text-xs text-slate-400 uppercase mb-1">Gender Income Gap</div>
+                                                <div className="text-lg font-bold text-red-500">{selectedFSA.demographics.genderGap}</div>
+                                                <div className="text-[10px] text-slate-400 mt-1">Opportunity: Spousal Loans</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="mt-3 flex gap-4">
+                                         <div className="text-xs text-slate-500 bg-slate-50 px-3 py-1 rounded border border-slate-100">
+                                            <span className="font-bold">Avg Single Income:</span> {selectedFSA.demographics.singleIncome}
+                                         </div>
+                                    </div>
+                                </div>
+
+                                {/* Wealth Composition */}
+                                <div>
+                                    <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center"><i className="fa-solid fa-wallet mr-2"></i> Wealth Architecture</h4>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        {/* Net Worth Block */}
+                                        <div className="bg-slate-900 text-white p-5 rounded-xl shadow-lg relative overflow-hidden">
+                                            <div className="absolute -right-4 -top-4 opacity-10"><i className="fa-solid fa-sack-dollar text-9xl"></i></div>
+                                            <div className="relative z-10">
+                                                <div className="text-xs text-slate-400 uppercase mb-1">Est. Net Worth</div>
+                                                <div className="text-2xl font-bold mb-4">{selectedFSA.netWorth}</div>
+                                                
+                                                <div className="space-y-3">
+                                                    <div>
+                                                        <div className="flex justify-between text-xs mb-1">
+                                                            <span className="text-slate-300">Real Estate Equity</span>
+                                                            <span className="font-bold text-white">{selectedFSA.wealthMetrics.realEstateEquity}</span>
+                                                        </div>
+                                                        <div className="w-full bg-slate-700 rounded-full h-1.5">
+                                                            <div className="bg-blue-500 h-1.5 rounded-full" style={{width: selectedFSA.wealthMetrics.realEstateEquity}}></div>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <div className="flex justify-between text-xs mb-1">
+                                                            <span className="text-slate-300">Investable Assets</span>
+                                                            <span className="font-bold text-emerald-400">{selectedFSA.wealthMetrics.investable}</span>
+                                                        </div>
+                                                        <div className="w-full bg-slate-700 rounded-full h-1.5">
+                                                            <div className="bg-emerald-500 h-1.5 rounded-full" style={{width: '25%'}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Gap Analysis */}
+                                        <div className="md:col-span-2 bg-white p-5 rounded-xl border border-slate-200">
+                                            <h5 className="font-bold text-slate-800 text-sm mb-3">Service Gap Analysis</h5>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <div className="bg-red-50 p-3 rounded-lg border border-red-100">
+                                                    <div className="text-xs text-red-500 font-bold uppercase mb-1">The Problem</div>
+                                                    <p className="text-sm text-slate-700">{selectedFSA.gap}</p>
+                                                </div>
+                                                <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100">
+                                                    <div className="text-xs text-emerald-600 font-bold uppercase mb-1">The Solution</div>
+                                                    <p className="text-sm text-slate-700">{selectedFSA.serviceGap}</p>
+                                                </div>
+                                            </div>
+                                            <div className="mt-4 pt-4 border-t border-slate-100">
+                                                <div className="flex justify-between items-center text-xs text-slate-500 mb-2">
+                                                    <span className="uppercase font-bold">Competitive Saturation</span>
+                                                    <span className={`px-2 py-0.5 rounded ${selectedFSA.competitiveLandscape.saturation === 'High' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>{selectedFSA.competitiveLandscape.saturation}</span>
+                                                </div>
+                                                <div className="text-xs text-slate-500">
+                                                    <span className="font-bold">Incumbents:</span> {selectedFSA.competitiveLandscape.primaryCompetitors.join(", ")}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Strategic Action */}
+                                <div className="bg-indigo-600 text-white p-6 rounded-xl shadow-lg">
+                                    <div className="flex items-start">
+                                        <div className="bg-white/10 p-3 rounded-lg mr-4"><i className="fa-solid fa-chess-queen text-2xl"></i></div>
+                                        <div>
+                                            <h4 className="font-bold text-lg mb-1">Strategic Play: {selectedFSA.strategy}</h4>
+                                            <p className="text-indigo-100 text-sm leading-relaxed opacity-90">
+                                                {selectedFSA.details}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </Modal>
+                </div>
+            );
+        };
+
+        const DrillDown = ({ city, setCity }) => {
+            const chartRef = useRef(null);
+            const [activeView, setActiveView] = useState('cohort'); // 'cohort' or 'gender'
+            const [showMethodology, setShowMethodology] = useState(false);
+            
+            useEffect(() => {
+                const ctx = document.getElementById('wealthChart').getContext('2d');
+                if (chartRef.current) chartRef.current.destroy();
+
+                let config;
+
+                if (activeView === 'cohort') {
+                    const data = city === 'brampton' 
+                        ? { income: [65, 85, 105, 118, 75], netWorth: [350, 850, 1450, 1850, 2200] }
+                        : { income: [68, 90, 135, 165, 110], netWorth: [400, 950, 1850, 2750, 3100] };
+                    
+                    const labels = ['20-30', '30-40', '40-50', '50-60', '60+'];
+                    
+                    config = {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                { label: 'Avg Income ($k)', data: data.income, backgroundColor: '#6366f1', borderRadius: 4, order: 2, yAxisID: 'y' },
+                                { label: 'Net Worth ($k)', data: data.netWorth, backgroundColor: '#10b981', type: 'line', borderColor: '#10b981', borderWidth: 2, order: 1, yAxisID: 'y1' }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: $${ctx.raw}k` } } },
+                            scales: { y: { beginAtZero: true, title: { display: true, text: 'Income' } }, y1: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Net Worth' }, grid: { drawOnChartArea: false } } }
+                        }
+                    };
+                } else {
+                    // GENDER & FAMILY VIEW
+                    // Pull data dynamically from CITY_DATA to ensure consistency
+                    const labels = CITY_DATA[city].fsas.map(f => f.code);
+                    const maleData = CITY_DATA[city].fsas.map(f => f.demographics.maleIncomeRaw);
+                    const femaleData = CITY_DATA[city].fsas.map(f => f.demographics.femaleIncomeRaw);
+                    const hhData = CITY_DATA[city].fsas.map(f => f.demographics.hhIncomeRaw);
+
+                    config = {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                { label: 'Male Income ($k)', data: maleData, backgroundColor: '#3b82f6', borderRadius: 4 },
+                                { label: 'Female Income ($k)', data: femaleData, backgroundColor: '#a855f7', borderRadius: 4 },
+                                { label: 'Avg Household ($k)', data: hhData, type: 'line', borderColor: '#10b981', borderWidth: 3, tension: 0.3, pointBackgroundColor: '#fff', pointBorderColor: '#10b981', pointRadius: 5 }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: { 
+                                legend: { position: 'bottom' }, 
+                                tooltip: { 
+                                    callbacks: { 
+                                        label: (ctx) => `${ctx.dataset.label}: $${ctx.raw}k`,
+                                        afterBody: (ctx) => {
+                                            // Add "Leverage" insight to tooltip
+                                            if (ctx[0].datasetIndex === 2) { // Household line
+                                               const idx = ctx[0].dataIndex;
+                                               const m = maleData[idx];
+                                               const f = femaleData[idx];
+                                               const hh = hhData[idx];
+                                               const gap = Math.round(((m - f) / m) * 100);
+                                               return `Gender Gap: ${gap}%\nFamily Multiplier: ${(hh / m).toFixed(1)}x (vs Male)`;
+                                            }
+                                        }
+                                    } 
+                                } 
+                            },
+                            scales: { y: { beginAtZero: true, title: { display: true, text: 'Annual Income ($k)' } } }
+                        }
+                    };
+                }
+
+                chartRef.current = new Chart(ctx, config);
+                return () => { if(chartRef.current) chartRef.current.destroy(); }
+            }, [city, activeView]);
+
+            // Insights based on view
+            const renderInsights = () => {
+                if (activeView === 'cohort') {
+                    return (
+                         <div className="space-y-6">
+                            <div className="border-l-4 border-indigo-500 pl-4">
+                                <p className="text-xs text-slate-500 uppercase font-bold tracking-wide">The 'Mortgage-Rich, Cash-Poor' Middle (Ages 35-45)</p>
+                                <p className="text-sm text-slate-700 mt-2 font-medium">
+                                    {city === 'brampton' 
+                                    ? "This cohort is earning $180k+ HH income but feeling broke due to servicing $1.2M mortgages at 5% rates. They don't need 'stock picking'; they need 'debt restructuring'. The strategy is the Smith Maneuver to convert non-deductible interest into tax refunds." 
+                                    : "Asset accumulation phase. Transitioning to tax-efficient structures and Private Corps."}
+                                </p>
+                            </div>
+                            <div className="border-l-4 border-emerald-500 pl-4">
+                                <p className="text-xs text-slate-500 uppercase font-bold tracking-wide">{city === 'brampton' ? "The 'Future Inheritor' (20-30)" : "The 'Tax-Exposed' Peak (55-65)"}</p>
+                                <p className="text-sm text-slate-700 mt-2 font-medium">
+                                    {city === 'brampton' 
+                                    ? "While currently low-asset, this group is the gateway to the parents. Capture them early via family RESP planning, and you secure the generational wealth transfer before it happens." 
+                                    : "This cohort holds 70% of the area's liquid wealth. They have graduated from 'Accumulation' to 'Preservation'. Their enemy is not market risk; it is the CRA (53.53% tax rate). The play is Estate Freezes and Corporate Class funds."}
+                                </p>
+                            </div>
+                        </div>
+                    );
+                } else {
+                    return (
+                        <div className="space-y-6">
+                            <div className="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                                <div className="flex items-center mb-2">
+                                    <i className="fa-solid fa-venus-mars text-purple-500 mr-2"></i>
+                                    <span className="text-xs text-purple-700 uppercase font-bold">The Spousal Arbitrage Opportunity</span>
+                                </div>
+                                <p className="text-sm text-slate-700 leading-snug">
+                                    {city === 'brampton' 
+                                     ? "Brampton has a smaller gender gap (16%), indicating dual-income equality. Strategy: Market to the 'Household CFO' (often female decision-maker) regarding 'Family Security' and 'Education Savings'." 
+                                     : "A massive 22% gender income gap exists here (High Earner vs Low Earner). This is a mathematical mandate for Spousal Loans. Shift investment income from the $300k earner to the $80k earner to save $15k/year immediately."}
+                                </p>
+                            </div>
+                            <div className="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+                                <div className="flex items-center mb-2">
+                                    <i className="fa-solid fa-users text-emerald-500 mr-2"></i>
+                                    <span className="text-xs text-emerald-700 uppercase font-bold">The Family Beta (Leverage)</span>
+                                </div>
+                                <p className="text-sm text-slate-700 leading-snug">
+                                    {city === 'brampton' 
+                                     ? "Notice the massive delta between Individual ($63k) and Household ($185k) income in L6P. This validates the multi-generational pooling thesis. You must treat the family unit as an 'Institutional Client' with pooled assets." 
+                                     : "Mississauga households are heavily weighted towards single-earner executive structures. The risk is 'Key Person' dependency. Strategy: Corporate Insurance to protect the primary breadwinner's human capital value."}
+                                </p>
+                            </div>
+                        </div>
+                    );
+                }
+            };
+
+            return (
+                <div className="fade-in h-full flex flex-col">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <h2 className="text-2xl font-bold text-slate-900 mb-4 md:mb-0">Wealth & Demographic Deep Dive</h2>
+                        <div className="flex flex-col sm:flex-row items-stretch gap-3 w-full md:w-auto">
+                            <CityToggle city={city} setCity={setCity} className="flex-col sm:flex-row" />
+                            <button onClick={() => setShowMethodology(true)} className="text-xs bg-slate-200 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-300 font-semibold transition-colors flex items-center justify-center shadow-sm border border-slate-300"><i className="fa-solid fa-circle-info mr-2 text-indigo-500"></i> Methodology</button>
+                        </div>
+                    </div>
+
+                    <div className="bg-slate-100 p-1 rounded-lg flex flex-col sm:flex-row w-full sm:w-auto mb-4">
+                        <button onClick={() => setActiveView('cohort')} className={`w-full sm:w-auto px-4 py-2 text-sm font-medium rounded-md transition-all ${activeView === 'cohort' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Age Cohorts</button>
+                        <button onClick={() => setActiveView('gender')} className={`w-full sm:w-auto px-4 py-2 text-sm font-medium rounded-md transition-all ${activeView === 'gender' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>Gender & Family</button>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <div className="lg:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-slate-200 h-96 relative">
+                             <canvas id="wealthChart"></canvas>
+                        </div>
+                        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 overflow-y-auto">
+                            <h3 className="font-bold text-slate-800 mb-4">{activeView === 'cohort' ? `Cohort Analysis: ${CITY_DATA[city].name}` : `Gender & Family Dynamics: ${CITY_DATA[city].name}`}</h3>
+                            {renderInsights()}
+                        </div>
+                    </div>
+                    
+                    <Modal isOpen={showMethodology} onClose={() => setShowMethodology(false)} title="Methodology & Analytical Framework">
+                        <div className="space-y-6 text-sm text-slate-600">
+                            <div className="bg-slate-50 p-5 rounded-lg border border-slate-100">
+                                <h5 className="font-bold text-slate-800 mb-3 flex items-center"><i className="fa-solid fa-layer-group text-indigo-500 mr-2"></i> Data Triangulation Strategy</h5>
+                                <p className="leading-relaxed mb-3">
+                                    Our analysis synthesizes data from three primary vectors to create a composite "Strategic Wealth Score" for each postal code. This approach mitigates the lag in census data by layering real-time market signals.
+                                </p>
+                                <ul className="list-disc pl-5 space-y-2">
+                                    <li><strong>Demographic Core (Baseline):</strong> Statistics Canada 2021 Census data provides the foundation for age distribution, gender composition, and household structure. Income bands are inflation-adjusted to 2026 equivalents using CPI projections.</li>
+                                    <li><strong>Asset Layer (Composition):</strong> The 2023 Survey of Financial Security is used to infer the breakdown of assets (Real Estate vs. Investable) based on income cohorts.</li>
+                                    <li><strong>Market Velocity (Adjustment):</strong> Q4 2025 Real Estate sold data (TREB/Zolo) provides a "Mark-to-Market" adjustment for Net Worth, ensuring wealth estimates reflect current equity values in high-growth zones like Brampton.</li>
+                                </ul>
+                            </div>
+                            
+                            <div className="bg-indigo-50 p-5 rounded-lg border border-indigo-100">
+                                <h5 className="font-bold text-indigo-900 mb-3 flex items-center"><i className="fa-solid fa-calculator text-indigo-600 mr-2"></i> Deployable Net Worth Calculation</h5>
+                                <p className="leading-relaxed mb-3 text-indigo-800">
+                                    We distinguish between <em>Total Net Worth</em> (vanity metric) and <em>Deployable Net Worth</em> (advisory opportunity).
+                                </p>
+                                <div className="bg-white/60 p-3 rounded border border-indigo-200 text-xs font-mono text-indigo-900 mb-3">
+                                    DNW = (Home Value * 0.65) + (Liquid Assets) - (Est. Liabilities)
+                                </div>
+                                <p className="text-xs text-indigo-800">
+                                    <strong>Why 0.65?</strong> This factor accounts for the maximum LTV refinance limit (80%) minus transaction costs and conservative risk buffers. It represents the actual equity a client can unlock for investment without triggering OSFI stress test failures.
+                                </p>
+                            </div>
+
+                            <div className="border-t border-slate-200 pt-4">
+                                <h5 className="font-bold text-slate-800 mb-2">Strategic Context (2026)</h5>
+                                <p className="text-xs text-slate-500 leading-relaxed">
+                                    This model incorporates the "Dual-Market Arbitrage" thesis: leveraging high-velocity mass-affluent accumulation in Brampton (driven by the 2026 mortgage renewal wall) versus high-value preservation in Mississauga's entrenched UHNW bastions.
+                                </p>
+                            </div>
+                        </div>
+                    </Modal>
+                </div>
+            );
+        };
+
+        const StrategyMatrix = ({ city, setCity }) => {
+            const fsas = CITY_DATA[city].fsas;
+            const [activeCard, setActiveCard] = useState(null);
+
+            // Detailed Content Generators
+            const renderFSAContent = (fsa) => (
+                <div className="space-y-6">
+                    {/* Header Summary */}
+                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <div className="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 className="font-bold text-lg text-slate-900">{fsa.name}</h4>
+                                <span className="text-xs text-slate-500 uppercase font-semibold tracking-wider">Target Zone: {fsa.code}</span>
+                            </div>
+                            <span className="px-3 py-1 bg-indigo-100 text-indigo-800 text-sm font-bold rounded-full">{fsa.wealth}</span>
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed border-t border-slate-200 pt-4 mt-2 italic font-medium">
+                            "{fsa.profile}"
+                        </p>
+                    </div>
+
+                    {/* The Strategic Wedge (Gap Analysis) */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="bg-red-50 p-5 rounded-xl border border-red-100">
+                            <h4 className="text-sm font-bold text-red-700 uppercase mb-3 flex items-center">
+                                <i className="fa-solid fa-triangle-exclamation mr-2"></i> The Pain Point (Gap)
+                            </h4>
+                            <p className="text-sm text-slate-700 leading-relaxed">{fsa.gap}</p>
+                        </div>
+                        <div className="bg-emerald-50 p-5 rounded-xl border border-emerald-100">
+                            <h4 className="text-sm font-bold text-emerald-700 uppercase mb-3 flex items-center">
+                                <i className="fa-solid fa-key mr-2"></i> The Solution (Wedge)
+                            </h4>
+                            <p className="text-sm text-slate-700 leading-relaxed">{fsa.serviceGap}</p>
+                        </div>
+                    </div>
+
+                    {/* Battle Plan Dossier */}
+                    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-lg">
+                        <div className="bg-slate-900 px-6 py-4 flex items-center justify-between">
+                            <h4 className="text-white font-bold text-sm uppercase tracking-wider flex items-center">
+                                <i className="fa-solid fa-chess-board text-indigo-400 mr-3"></i> Strategic Battle Plan
+                            </h4>
+                            <span className="text-[10px] text-slate-400 uppercase font-mono">Confidential // AD Wealth</span>
+                        </div>
+                        
+                        {/* 1. REMOVED max-h and overflow-y-auto to remove internal scrolling */}
+                        <div className="p-6 space-y-5">
+                            
+                            {/* Step 1: The Opening Line */}
+                            <div className="flex gap-4">
+                                <div className="shrink-0 w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">1</div>
+                                <div>
+                                    <h5 className="text-sm font-bold text-slate-900 mb-1">The Opening Hook (Verbatim)</h5>
+                                    <p className="text-sm text-indigo-700 italic bg-indigo-50/50 p-3 rounded-lg border border-indigo-100">
+                                        {fsa.battlePlan.hook}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Step 2: The Wedge Product */}
+                            <div className="flex gap-4">
+                                <div className="shrink-0 w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">2</div>
+                                <div>
+                                    <h5 className="text-sm font-bold text-slate-900 mb-1">Primary Wedge Product</h5>
+                                    <p className="text-sm text-slate-600 font-medium">
+                                        {fsa.battlePlan.wedge}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Step 3: Execution */}
+                            <div className="flex gap-4">
+                                <div className="shrink-0 w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">3</div>
+                                <div>
+                                    <h5 className="text-sm font-bold text-slate-900 mb-1">Tactical Execution</h5>
+                                    <p className="text-sm text-slate-600 leading-relaxed">
+                                        {fsa.battlePlan.execution}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Endgame */}
+                            <div className="mt-4 pt-4 border-t border-slate-100">
+                                <div className="flex items-center text-xs font-bold text-emerald-600 uppercase tracking-wide mb-1">
+                                    <i className="fa-solid fa-flag-checkered mr-2"></i> Mission Objective (Endgame)
+                                </div>
+                                <p className="text-sm text-slate-500 pl-6">{fsa.battlePlan.endgame}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderCompetitorContent = (comp) => (
+                <div className="space-y-6">
+                    {/* Header: The Enemy Profile */}
+                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-5"><i className="fa-solid fa-user-secret text-6xl"></i></div>
+                        <div className="flex justify-between items-center mb-4 relative z-10">
+                            <div>
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Target Competitor</div>
+                                <h3 className="text-2xl font-bold text-slate-900">{comp.name}</h3>
+                            </div>
+                            <span className="px-4 py-1 bg-white text-slate-600 text-xs font-bold rounded-full border border-slate-200 shadow-sm">{comp.type}</span>
+                        </div>
+                        
+                        {/* Vulnerability Meter */}
+                        <div className="relative z-10">
+                            <div className="flex justify-between text-xs text-slate-500 mb-2 font-bold uppercase tracking-wide">
+                                <span>Structural Vulnerability</span>
+                                <span className="text-red-600">{comp.vuln}/20 (Critical)</span>
+                            </div>
+                            <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
+                                <div className="bg-gradient-to-r from-orange-500 to-red-600 h-3 rounded-full transition-all duration-700" style={{ width: `${comp.vuln * 5}%` }}></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* SWOT Breakdown */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="p-6 border border-green-200 bg-green-50 rounded-xl relative">
+                            <div className="absolute top-3 right-3 text-green-300"><i className="fa-solid fa-shield text-xl"></i></div>
+                            <div className="text-xs font-bold text-green-700 uppercase mb-3">Their Strength (Avoid)</div>
+                            <p className="text-sm text-green-900 leading-relaxed font-medium">{comp.strength}</p>
+                        </div>
+                        <div className="p-6 border border-red-200 bg-red-50 rounded-xl relative">
+                            <div className="absolute top-3 right-3 text-red-300"><i className="fa-solid fa-bullseye text-xl"></i></div>
+                            <div className="text-xs font-bold text-red-700 uppercase mb-3">Critical Weakness (Attack)</div>
+                            <p className="text-sm text-red-900 leading-relaxed font-medium">{comp.weakness}</p>
+                        </div>
+                    </div>
+
+                    {/* The Kill Sheet Dossier - NO INTERNAL SCROLL */}
+                    <div className="border border-indigo-200 rounded-xl overflow-hidden shadow-lg bg-white">
+                        <div className="bg-indigo-600 px-6 py-4 flex items-center justify-between text-white">
+                            <h4 className="font-bold text-sm uppercase tracking-wider flex items-center">
+                                <i className="fa-solid fa-file-contract mr-3"></i> Competitive Kill Sheet
+                            </h4>
+                        </div>
+                        
+                        {/* 1. REMOVED max-h and overflow-y-auto to remove internal scrolling */}
+                        <div className="p-6 space-y-5">
+                            {/* The Trap */}
+                            <div className="flex gap-4">
+                                <div className="shrink-0 w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600 font-bold"><i className="fa-solid fa-link"></i></div>
+                                <div>
+                                    <h5 className="text-sm font-bold text-slate-900 mb-1">The Trap They Set</h5>
+                                    <p className="text-sm text-slate-600">{comp.killSheet.trap}</p>
+                                </div>
+                            </div>
+
+                            {/* The Counter */}
+                            <div className="flex gap-4">
+                                <div className="shrink-0 w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 font-bold"><i className="fa-solid fa-unlock"></i></div>
+                                <div>
+                                    <h5 className="text-sm font-bold text-slate-900 mb-1">Your Counter-Measure</h5>
+                                    <p className="text-sm text-slate-600">{comp.killSheet.counter}</p>
+                                </div>
+                            </div>
+
+                            {/* The Wedge Product */}
+                            <div className="flex gap-4">
+                                <div className="shrink-0 w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold"><i className="fa-solid fa-wedge"></i></div>
+                                <div>
+                                    <h5 className="text-sm font-bold text-slate-900 mb-1">The Wedge Product</h5>
+                                    <span className="inline-block px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded border border-indigo-100">
+                                        {comp.killSheet.wedge}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* The Kill Script */}
+                            <div className="mt-4 pt-6 border-t border-slate-100">
+                                <h5 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 text-center">Verbatim Kill Script</h5>
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 relative">
+                                    <i className="fa-solid fa-quote-left absolute top-2 left-2 text-slate-300 text-2xl"></i>
+                                    <p className="text-base text-slate-800 font-serif italic text-center px-6 relative z-10">
+                                        {comp.killSheet.script}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+            
+            return (
+                <div className="fade-in space-y-12">
+                    {/* Section 1: Strategic Attack Matrix (2x2 Grid) */}
+                    <div>
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                            <div>
+                                <h2 className="text-2xl font-bold text-slate-900">Strategic Attack Matrix</h2>
+                                <p className="text-slate-500 text-sm mt-1">Tactical entry points by postal code.</p>
+                            </div>
+                            <div className="mt-4 md:mt-0"><CityToggle city={city} setCity={setCity} /></div>
+                        </div>
+                        
+                        {/* THE 2x2 GRID LAYOUT */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {fsas.map(fsa => (
+                                <div 
+                                    key={fsa.code} 
+                                    onClick={() => setActiveCard({ type: 'fsa', data: fsa })}
+                                    className="group relative bg-white p-6 rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-lg transition-all cursor-pointer overflow-hidden"
+                                >
+                                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity"><i className="fa-solid fa-crosshairs text-6xl"></i></div>
+                                    <div className="flex justify-between items-start mb-4 relative z-10">
+                                        <div>
+                                            <span className="text-2xl font-bold text-indigo-600 block">{fsa.code}</span>
+                                            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{fsa.name}</span>
+                                        </div>
+                                        <span className="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs font-bold">{fsa.wealth}</span>
+                                    </div>
+                                    <div className="space-y-3 relative z-10">
+                                        <div className="flex items-start">
+                                            <div className="min-w-[4px] h-full bg-slate-200 mr-3 rounded-full"></div>
+                                            <div>
+                                                <p className="text-xs text-slate-400 uppercase font-bold">The Gap</p>
+                                                <p className="text-sm text-slate-700 line-clamp-2">{fsa.serviceGap}</p>
+                                            </div>
+                                        </div>
+                                        <div className="pt-3 border-t border-slate-100 flex items-center text-indigo-600 text-xs font-bold group-hover:translate-x-1 transition-transform">
+                                            View Battle Plan <i className="fa-solid fa-arrow-right ml-2"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Section 2: Comparative Vulnerability (3x1 Grid) */}
+                    <div>
+                        <h2 className="text-2xl font-bold text-slate-900 mb-6">Competitive Vulnerability</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {COMPETITORS.map((comp, idx) => (
+                                <div 
+                                    key={idx} 
+                                    onClick={() => setActiveCard({ type: 'comp', data: comp })}
+                                    className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 relative overflow-hidden group hover:shadow-md transition-all cursor-pointer"
+                                >
+                                    <div className="absolute top-0 left-0 h-1 bg-red-500 transition-all duration-500" style={{ width: `${comp.vuln * 5}%` }}></div>
+                                    <div className="flex justify-between items-start mb-4">
+                                        <h3 className="font-bold text-slate-900">{comp.name}</h3>
+                                        <span className="text-[10px] bg-slate-100 px-2 py-1 rounded uppercase font-bold text-slate-500">{comp.type}</span>
+                                    </div>
+                                    <div className="mb-4">
+                                        <div className="flex justify-between text-xs text-slate-500 mb-1"><span>Vuln. Score</span><span className="text-red-500 font-bold">{comp.vuln}/20</span></div>
+                                        <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                            <div className="bg-red-500 h-1.5 rounded-full group-hover:bg-red-600 transition-colors" style={{ width: `${comp.vuln * 5}%` }}></div>
+                                        </div>
+                                    </div>
+                                    <div className="text-sm text-slate-600 line-clamp-2 mb-3">
+                                        <span className="font-semibold text-green-600">Weakness:</span> {comp.weakness}
+                                    </div>
+                                    <div className="text-xs text-indigo-500 font-bold flex items-center mt-auto">
+                                        View Kill Sheet <i className="fa-solid fa-file-contract ml-2"></i>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Unified Modal for Both Sections */}
+                    <Modal 
+                        isOpen={!!activeCard} 
+                        onClose={() => setActiveCard(null)} 
+                        title={activeCard?.type === 'fsa' ? "Strategic Battle Plan" : "Competitive Kill Sheet"}
+                    >
+                        {activeCard && (
+                            activeCard.type === 'fsa' 
+                            ? renderFSAContent(activeCard.data) 
+                            : renderCompetitorContent(activeCard.data)
+                        )}
+                    </Modal>
+                </div>
+            );
+        };
+
+        const Simulator = ({ city, setCity }) => {
+            const INITIAL_CHANNELS = {
+                mail: 8000,    // High Cost, High Conv (Whales)
+                digital: 5000, // Low Cost, Low Conv (Volume)
+                events: 7000,  // High Cost, High Conv (Relationship)
+                partners: 3000 // Low Cost, High Conv (Slow scale)
+            };
+
+            const [channels, setChannels] = useState(INITIAL_CHANNELS);
+            const [team, setTeam] = useState(2); // Default to 2-man team
+            const [selectedStrategyTab, setSelectedStrategyTab] = useState('mail'); // Default active tab for Strategy Card
+            
+            // Replaced percentage state with Strategy Selection state
+            const [serviceStrategy, setServiceStrategy] = useState('integrated');
+
+            const [results, setResults] = useState({ revenue: { p10: 0, p50: 0, p90: 0 }, aum: { p10: 0, p50: 0, p90: 0 }, clients: 0, capacityUsed: 0, hoursRequired: 0, totalSpend: 0 });
+            const [isComputing, setIsComputing] = useState(false);
+            const [showMonteCarloInfo, setShowMonteCarloInfo] = useState(false);
+            
+            // REMOVED activeTooltip State - No longer needed
+
+            // Updated Metrics for Veteran Team (25+ Yrs)
+            const CHANNEL_METRICS = {
+                mail: { cpl: 400, conv: 0.08, timePerClient: 8 }, 
+                digital: { cpl: 100, conv: 0.03, timePerClient: 5 }, 
+                events: { cpl: 800, conv: 0.18, timePerClient: 12 }, 
+                partners: { cpl: 50, conv: 0.25, timePerClient: 10 } 
+            };
+
+            // NEW: Service Strategy Definitions (The Levers)
+            const STRATEGY_TYPES = {
+                mortgage: {
+                    label: "Mortgage-Led",
+                    desc: "High Volume, Lower Fee",
+                    avgRev: 3500, // Commission dominant
+                    avgAum: 150000, // Cross-sell only
+                    convMod: 1.2, // Easier to sell money
+                    hoursMod: 0.8 // Faster processing
+                },
+                wealth: {
+                    label: "Wealth-Led",
+                    desc: "Accumulation Focus",
+                    avgRev: 5500, // 1% on $550k
+                    avgAum: 550000,
+                    convMod: 1.0, // Baseline
+                    hoursMod: 1.0
+                },
+                estate: {
+                    label: "Estate & Alts",
+                    desc: "High Net Worth",
+                    avgRev: 9500, // Planning fees + Alts
+                    avgAum: 1200000, // Big tickets
+                    convMod: 0.8, // Harder to close
+                    hoursMod: 1.5 // High touch
+                },
+                integrated: {
+                    label: "Integrated",
+                    desc: "Balanced (Sweet Spot)",
+                    avgRev: 7200, // Blend
+                    avgAum: 750000, 
+                    convMod: 1.1, // Value prop lift
+                    hoursMod: 1.1 
+                }
+            };
+
+            const TOOLTIP_CONTENT = {
+                mail: {
+                    reasoning: "High-net-worth individuals in L6P and L5E are inundated with digital noise but respond to tangible, premium physical correspondence. It signals exclusivity. In an era of digital ephemeralness, physical weight signals permanence and authority.",
+                    methodology: (
+                        <ul className="list-disc pl-4 space-y-1">
+                            <li><strong>Targeting:</strong> Data-driven postal code wealth data (L6P/L5E).</li>
+                            <li><strong>Tactics:</strong> 'Lumpy mail' (dimensional envelopes) to ensure 100% open rates.</li>
+                            <li><strong>Campaigns:</strong> 'The 2026 Mortgage Renewal Survival Guide' (Brampton) & 'The Estate Freeze Playbook' (Mississauga).</li>
+                        </ul>
+                    ),
+                    impact: "High Cost Per Lead (~$400), but targets the highest Net Worth households ($2.5M+). Expected conversion: 8%. Target volume: 200 households/month."
+                },
+                digital: {
+                    reasoning: "Not for direct conversion, but for 'Air Cover'. It builds brand familiarity so when the phone rings or the mail arrives, the name 'AD Wealth' is already recognized. It separates the signal from the noise.",
+                    methodology: (
+                        <ul className="list-disc pl-4 space-y-1">
+                            <li><strong>LinkedIn:</strong> Campaigns targeting specific job titles (Surgeons, Partners, VPs) in L5M/L6X.</li>
+                            <li><strong>Retargeting:</strong> Pixels installed on the '100-Year Plan' whitepaper download page.</li>
+                            <li><strong>Geo-Fencing:</strong> Ads around local country clubs and high-end gyms.</li>
+                        </ul>
+                    ),
+                    impact: "Lower Cost Per Lead (~$100) and higher volume, but lower conversion (3-4%). Requires strong filtration by the team to separate qualified leads from noise."
+                },
+                events: {
+                    reasoning: "Wealth is transferred at the dinner table. High-net-worth clients trust peers more than ads. An intimate dinner creates a 'safe space' for financial anxiety discussion without the pressure of a sales pitch.",
+                    methodology: (
+                         <ul className="list-disc pl-4 space-y-1">
+                            <li><strong>Format:</strong> The 'Chatham House Rule' dinner. No pitch decks. 12-15 people max.</li>
+                            <li><strong>Topics:</strong> 'Tax Efficiency in the 2026 Environment' or 'Legacy Planning'.</li>
+                            <li><strong>Venue:</strong> Private room at a top-tier steakhouse (e.g., The Keg or The Richmond).</li>
+                        </ul>
+                    ),
+                    impact: "High upfront cost ($800/lead), but exceptional conversion (18-20%). These clients are 'sticky' and bring significant assets immediately."
+                },
+                partners: {
+                    reasoning: "The concept of 'Borrowed Trust'. An introduction from a trusted CPA bypasses 6 months of relationship building. It shifts the dynamic from 'Salesperson' to 'Expert Consultant' immediately.",
+                    methodology: (
+                        <ul className="list-disc pl-4 space-y-1">
+                            <li><strong>Model:</strong> The 'Economic Alliance'. Do not just ask for referrals.</li>
+                            <li><strong>Value Add:</strong> Provide tax-planning value to the CPA's clients that makes the CPA look good.</li>
+                            <li><strong>Tactic:</strong> Host joint webinars on 'Corporate Cash Extraction' or 'Estate Freezes'.</li>
+                        </ul>
+                    ),
+                    impact: "Lowest Cost (~$50 for gifting/maintenance), Highest Conversion (25%+). This is the 'Sweet Spot' for profitability and the most efficient growth engine for a veteran firm."
+                }
+            };
+
+            const handleChannelChange = (channel, val) => {
+                setChannels(prev => ({ ...prev, [channel]: parseInt(val) }));
+            };
+
+            const resetToBaseline = () => {
+                setChannels(INITIAL_CHANNELS);
+            };
+
+            useEffect(() => {
+                setIsComputing(true);
+                const timer = setTimeout(() => {
+                    // 1. Get Strategy Modifiers
+                    const strategy = STRATEGY_TYPES[serviceStrategy];
+                    const revPerClient = strategy.avgRev;
+                    const aumPerClient = strategy.avgAum;
+                    const conversionModifier = strategy.convMod;
+                    const hoursModifier = strategy.hoursMod;
+
+                    // 2. Calculate Leads & Clients per Channel
+                    let totalClients = 0;
+                    let totalHours = 0;
+                    let totalSpend = 0;
+
+                    Object.keys(channels).forEach(key => {
+                        const spend = channels[key];
+                        const metrics = CHANNEL_METRICS[key];
+                        
+                        const leads = spend / metrics.cpl;
+                        const clients = leads * metrics.conv * conversionModifier; // Apply Strategy Conversion Lift/Drag
+                        const hours = clients * metrics.timePerClient * hoursModifier; // Apply Strategy Time Cost
+
+                        totalClients += clients;
+                        totalHours += hours;
+                        totalSpend += spend;
+                    });
+
+                    // 3. Capacity Constraints
+                    const teamCapacityHours = team * 100; 
+                    const utilization = Math.min(100, (totalHours / teamCapacityHours) * 100);
+                    const isBottleneck = totalHours > teamCapacityHours;
+
+                    const realizedClients = isBottleneck ? (teamCapacityHours / totalHours) * totalClients : totalClients;
+                    
+                    // Annualize
+                    const annualClients = realizedClients * 12;
+                    
+                    // Adjust Rev/AUM based on City Wealth Factor
+                    const cityMultiplier = city === 'mississauga' ? 1.2 : 1.0; 
+                    const finalRevPerClient = revPerClient * cityMultiplier;
+                    const finalAumPerClient = aumPerClient * cityMultiplier;
+
+                    const annualRevenue = annualClients * finalRevPerClient;
+                    const annualAUM = annualClients * finalAumPerClient;
+
+                    setResults({
+                        revenue: {
+                            p10: Math.round(annualRevenue * 0.85), 
+                            p50: Math.round(annualRevenue),
+                            p90: Math.round(annualRevenue * 1.35)  
+                        },
+                        aum: {
+                            p10: Math.round(annualAUM * 0.85),
+                            p50: Math.round(annualAUM),
+                            p90: Math.round(annualAUM * 1.35)
+                        },
+                        clients: Math.round(annualClients),
+                        roi: ((annualRevenue) / (totalSpend * 12)).toFixed(1),
+                        capacityUsed: utilization,
+                        isBottleneck: isBottleneck,
+                        hoursRequired: Math.round(totalHours),
+                        hoursAvailable: teamCapacityHours,
+                        totalSpend: totalSpend
+                    });
+                    setIsComputing(false);
+                }, 150); 
+                return () => clearTimeout(timer);
+            }, [channels, team, serviceStrategy, city]);
+
+            return (
+                <div className="fade-in h-full flex flex-col md:flex-row gap-6">
+                    {/* Controls Side */}
+                    <div className="w-full md:w-1/3 bg-slate-900 text-white p-6 rounded-xl shadow-lg flex flex-col overflow-y-auto">
+                        
+                        {/* Channel Budget Section */}
+                        <div className="mb-8">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-lg"><i className="fa-solid fa-sliders mr-2"></i> Budget Allocation</h3>
+                                <div className="flex gap-2">
+                                    <button onClick={resetToBaseline} className="text-xs bg-slate-700 px-2 py-1 rounded hover:bg-slate-600 transition border border-slate-600 text-slate-300">Reset</button>
+                                    <button onClick={() => setShowMonteCarloInfo(true)} className="text-xs bg-indigo-600 px-2 py-1 rounded hover:bg-indigo-500 transition text-white shadow-sm border border-indigo-500">Strategy Info</button>
+                                </div>
+                            </div>
+                            
+                            <div className="mb-6 p-2 bg-slate-800 rounded-lg text-center border border-slate-700">
+                                <p className="text-xs text-slate-400 uppercase tracking-wide">Total Monthly Investment</p>
+                                <p className="text-2xl font-bold text-emerald-400">${results.totalSpend.toLocaleString()}</p>
+                            </div>
+
+                            <div className="space-y-5">
+                                {[
+                                    { id: 'mail', label: 'Direct Mail (L6P/L5E)', icon: 'fa-envelope', max: 10000 },
+                                    { id: 'digital', label: 'Digital Ads (Scale)', icon: 'fa-globe', max: 10000 },
+                                    { id: 'events', label: 'VIP Events (Dinner)', icon: 'fa-wine-glass', max: 10000 },
+                                    { id: 'partners', label: 'Partner Network (COI)', icon: 'fa-handshake', max: 5000 }
+                                ].map(c => (
+                                    <div key={c.id}>
+                                        <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1 items-center">
+                                            <div className="flex items-center" onClick={() => setSelectedStrategyTab(c.id)}> 
+                                            {/* Changed to set the tab on click, removed 'i' icon */}
+                                                <i className={`fa-solid ${c.icon} w-4 mr-1 text-indigo-400`}></i> 
+                                                {c.label}
+                                            </div>
+                                            <span>${channels[c.id].toLocaleString()}</span>
+                                        </div>
+                                        <input type="range" min="0" max={c.max} step="100" value={channels[c.id]} onChange={(e) => handleChannelChange(c.id, e.target.value)} className="w-full accent-indigo-500 h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Service Mix Levers (Buttons) */}
+                        <div className="pt-6 border-t border-slate-700">
+                            <h3 className="font-bold text-lg mb-4 flex items-center"><i className="fa-solid fa-layer-group mr-2"></i> Strategic Focus</h3>
+                            <div className="grid grid-cols-2 gap-3">
+                                {Object.entries(STRATEGY_TYPES).map(([key, strat]) => (
+                                    <button
+                                        key={key}
+                                        onClick={() => setServiceStrategy(key)}
+                                        className={`p-3 rounded-lg border text-left transition-all relative overflow-hidden ${
+                                            serviceStrategy === key 
+                                            ? 'bg-indigo-600 border-indigo-500 text-white shadow-lg transform scale-105' 
+                                            : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700'
+                                        }`}
+                                    >
+                                        <div className="font-bold text-sm mb-1">{strat.label}</div>
+                                        <div className="text-[10px] opacity-80">{strat.desc}</div>
+                                        {serviceStrategy === key && (
+                                            <div className="absolute top-2 right-2 text-xs text-white"><i className="fa-solid fa-check-circle"></i></div>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="pt-6 border-t border-slate-700 mt-6">
+                            <label className="block text-xs font-bold uppercase text-slate-400 mb-2">Team Capacity (Advisors)</label>
+                            <div className="flex justify-between items-center bg-slate-800 rounded p-1">
+                                {[1, 2, 3, 4, 5].map(v => (
+                                    <button key={v} onClick={() => setTeam(v)} className={`flex-1 py-1.5 rounded text-sm transition-all ${team === v ? 'bg-indigo-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'}`}>
+                                        {v}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Results Side */}
+                    <div className="flex-1 bg-white p-6 rounded-xl shadow border border-slate-200 flex flex-col justify-start relative overflow-hidden h-full">
+                        <div className="absolute top-0 right-0 p-4 opacity-5"><i className="fa-solid fa-chart-line text-9xl"></i></div>
+                        <h3 className="font-bold text-slate-800 mb-6 text-xl relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0 text-center sm:text-left">
+                            <span>
+                                Projected Outcomes <span className="block sm:inline text-sm sm:text-xl text-slate-500 sm:text-slate-800 font-medium sm:font-bold mt-1 sm:mt-0">(Year 1)</span>
+                            </span>
+                            <CityToggle city={city} setCity={setCity} className="w-full sm:w-auto flex-col sm:flex-row" />
+                        </h3>
+                        
+                        {isComputing ? <div className="flex items-center justify-center h-48 text-indigo-500"><i className="fa-solid fa-circle-notch fa-spin text-3xl"></i></div> : (
+                            <div className="space-y-6 relative z-10 overflow-y-auto pr-2 pb-4 h-full">
+                                {/* Capacity Meter */}
+                                <div className="bg-slate-50 rounded-lg p-4 border border-slate-100">
+                                    <div className="flex justify-between text-xs font-bold text-slate-500 mb-2">
+                                        <span>TEAM UTILIZATION ({results.hoursRequired} / {results.hoursAvailable} hrs)</span>
+                                        <span className={results.isBottleneck ? "text-red-500" : "text-emerald-500"}>{results.capacityUsed.toFixed(0)}%</span>
+                                    </div>
+                                    <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden relative">
+                                        <div className={`h-3 rounded-full transition-all duration-500 ${results.isBottleneck ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${results.capacityUsed}%` }}></div>
+                                    </div>
+                                    {results.isBottleneck && (
+                                        <div className="mt-2 text-xs text-red-600 bg-red-50 p-2 rounded border border-red-100 flex items-start">
+                                            <i className="fa-solid fa-triangle-exclamation mr-2 mt-0.5"></i>
+                                            <span><strong>Capacity Bottleneck:</strong> Your marketing is generating more leads than your {team}-man team can service. Revenue is capped. <strong>Reduce spend or Hire.</strong></span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Revenue Grid */}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                        <div className="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1">Conservative (Market Drag)</div>
+                                        <div className="mb-2">
+                                            <span className="text-xs text-slate-400 uppercase block">Annual Revenue</span>
+                                            <span className="text-lg font-bold text-slate-600">${(results.revenue.p10 / 1000000).toFixed(2)}M</span>
+                                        </div>
+                                        <div className="border-t border-slate-200 pt-2">
+                                            <span className="text-xs text-slate-400 uppercase block">New AUM</span>
+                                            <span className="text-sm font-bold text-slate-500">${(results.aum.p10 / 1000000).toFixed(1)}M</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="p-5 bg-gradient-to-b from-emerald-50 to-white rounded-xl border border-emerald-200 transform scale-105 shadow-xl">
+                                        <div className="text-xs text-emerald-600 uppercase font-extrabold tracking-wider mb-1">Target Outcome (Veteran Baseline)</div>
+                                        <div className="mb-2">
+                                            <span className="text-xs text-emerald-500 uppercase block">Annual Revenue</span>
+                                            <span className="text-3xl font-bold text-emerald-700">${(results.revenue.p50 / 1000000).toFixed(2)}M</span>
+                                        </div>
+                                        <div className="border-t border-emerald-100 pt-2">
+                                            <span className="text-xs text-emerald-500 uppercase block">New AUM</span>
+                                            <span className="text-xl font-bold text-emerald-600">${(results.aum.p50 / 1000000).toFixed(1)}M</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                                        <div className="text-[10px] text-slate-500 uppercase font-bold tracking-wider mb-1">Aggressive (High Velocity)</div>
+                                        <div className="mb-2">
+                                            <span className="text-xs text-slate-400 uppercase block">Annual Revenue</span>
+                                            <span className="text-lg font-bold text-slate-600">${(results.revenue.p90 / 1000000).toFixed(2)}M</span>
+                                        </div>
+                                        <div className="border-t border-slate-200 pt-2">
+                                            <span className="text-xs text-slate-400 uppercase block">New AUM</span>
+                                            <span className="text-sm font-bold text-slate-500">${(results.aum.p90 / 1000000).toFixed(1)}M</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* KPIs */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="bg-white p-4 border border-slate-100 rounded-xl flex items-center justify-between shadow-sm">
+                                        <div><span className="text-xs text-slate-500 block uppercase font-semibold">New Clients</span><span className="text-[10px] text-slate-400">Year 1</span></div>
+                                        <span className="font-bold text-xl text-slate-800">{results.clients}</span>
+                                    </div>
+                                    <div className="bg-white p-4 border border-slate-100 rounded-xl flex items-center justify-between shadow-sm">
+                                        <div><span className="text-xs text-slate-500 block uppercase font-semibold">Marketing ROI</span><span className="text-[10px] text-slate-400">Rev / Spend</span></div>
+                                        <span className="font-bold text-xl text-blue-600">{results.roi}x</span>
+                                    </div>
+                                </div>
+
+                                {/* NEW: Channel Strategy Engine Card */}
+                                <div className="border border-indigo-200 rounded-xl bg-white shadow-sm mt-6">
+                                    <div className="bg-slate-50 px-4 py-3 border-b border-indigo-100 flex flex-col sm:flex-row justify-between items-start sm:items-center rounded-t-xl gap-3 sm:gap-0">
+                                        <h4 className="font-bold text-slate-800 text-sm flex items-center">
+                                            <i className="fa-solid fa-layer-group text-indigo-500 mr-2"></i> Channel Strategy Engine
+                                        </h4>
+                                        <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:justify-end">
+                                            {['mail', 'digital', 'events', 'partners'].map(tab => (
+                                                <button 
+                                                    key={tab}
+                                                    onClick={() => setSelectedStrategyTab(tab)}
+                                                    className={`text-[10px] px-3 py-2 sm:px-2 sm:py-1 rounded font-bold transition-colors uppercase whitespace-nowrap text-center w-full sm:w-auto ${
+                                                        selectedStrategyTab === tab 
+                                                        ? 'bg-indigo-600 text-white shadow-sm' 
+                                                        : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-100'
+                                                    }`}
+                                                >
+                                                    {tab}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="p-5">
+                                        <div className="space-y-4">
+                                            <div>
+                                                <h5 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">Why This Strategy?</h5>
+                                                <p className="text-sm text-slate-800 font-medium leading-relaxed">{TOOLTIP_CONTENT[selectedStrategyTab].reasoning}</p>
+                                            </div>
+                                            <div>
+                                                <h5 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-1">How It Works</h5>
+                                                <div className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded border border-slate-100">
+                                                    {TOOLTIP_CONTENT[selectedStrategyTab].methodology}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center pt-2 border-t border-slate-100 mt-2">
+                                                <i className="fa-solid fa-chart-line text-emerald-500 mr-2"></i>
+                                                <span className="text-xs font-bold text-emerald-700">{TOOLTIP_CONTENT[selectedStrategyTab].impact}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    {/* Only showing Monte Carlo Info Modal now, activeTooltip modal is gone */}
+                    <Modal isOpen={showMonteCarloInfo} onClose={() => setShowMonteCarloInfo(false)} title="Strategic Allocation Logic (Veteran Model)">
+                        <div className="space-y-6 text-sm text-slate-600">
+                            {/* Section 1: The Core Philosophy */}
+                            <div className="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                                <h5 className="font-bold text-slate-900 mb-3 text-sm flex items-center">
+                                    <i className="fa-solid fa-star text-yellow-500 mr-2"></i> 
+                                    Core Philosophy: Trust First, Revenue Second
+                                </h5>
+                                <p className="leading-relaxed text-slate-700 mb-3">
+                                    For a 25-year veteran firm, "cold" marketing (Digital Ads) has a diminishing return on effort. The highest leverage activity is "Borrowed Trust"—leveraging the established credibility of Centers of Influence (COIs) like accountants and lawyers.
+                                </p>
+                                <div className="grid grid-cols-2 gap-4 mt-4">
+                                    <div className="bg-white p-3 rounded border border-slate-200 text-center">
+                                        <div className="text-xs text-slate-400 uppercase font-bold">Cold Leads</div>
+                                        <div className="font-bold text-red-500">3-5% Conv.</div>
+                                        <div className="text-[10px] text-slate-400">High effort, low trust</div>
+                                    </div>
+                                    <div className="bg-white p-3 rounded border border-emerald-200 text-center shadow-sm">
+                                        <div className="text-xs text-emerald-600 uppercase font-bold">Referral Leads</div>
+                                        <div className="font-bold text-emerald-700">25%+ Conv.</div>
+                                        <div className="text-[10px] text-slate-400">"Pre-sold" clients</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Section 2: Channel ROI Hierarchy */}
+                            <div>
+                                <h5 className="font-bold text-slate-900 mb-3 text-sm flex items-center">
+                                    <i className="fa-solid fa-layer-group text-indigo-500 mr-2"></i> 
+                                    Channel Efficiency Hierarchy
+                                </h5>
+                                <div className="space-y-3">
+                                    <div className="flex items-start p-3 bg-indigo-50 rounded-lg border border-indigo-100">
+                                        <div className="bg-white p-2 rounded-full shadow-sm mr-3 text-indigo-600"><i className="fa-solid fa-handshake"></i></div>
+                                        <div>
+                                            <div className="font-bold text-indigo-900 text-xs uppercase">1. Partner Network (The Sweet Spot)</div>
+                                            <p className="text-xs text-indigo-800 mt-1">
+                                                <strong>Role:</strong> Primary Growth Driver.<br/>
+                                                <strong>Why:</strong> Highest ROI. You are not buying leads; you are buying endorsement. A referral from a trusted CPA bypasses the "skepticism phase" of the sales cycle.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start p-3 bg-white rounded-lg border border-slate-200">
+                                        <div className="bg-slate-100 p-2 rounded-full mr-3 text-slate-600"><i className="fa-solid fa-wine-glass"></i></div>
+                                        <div>
+                                            <div className="font-bold text-slate-800 text-xs uppercase">2. VIP Events (Retention + Expansion)</div>
+                                            <p className="text-xs text-slate-600 mt-1">
+                                                <strong>Role:</strong> Trust Deepening.<br/>
+                                                <strong>Why:</strong> UHNW clients in Mississauga (L5E) value exclusivity. Intimate dinners demonstrate "Social Proof" and allow you to showcase expertise without selling.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start p-3 bg-white rounded-lg border border-slate-200">
+                                        <div className="bg-slate-100 p-2 rounded-full mr-3 text-slate-600"><i className="fa-solid fa-envelope"></i></div>
+                                        <div>
+                                            <div className="font-bold text-slate-800 text-xs uppercase">3. Direct Mail (Targeted Sniper)</div>
+                                            <p className="text-xs text-slate-600 mt-1">
+                                                <strong>Role:</strong> Specific Problem Solving.<br/>
+                                                <strong>Why:</strong> Use only for specific triggers (e.g., "Mortgage Renewal" in Brampton). It must be hyper-relevant to work.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Section 3: Optimization Warning */}
+                            <div className="bg-amber-50 p-4 rounded-lg border border-amber-200 text-amber-900 text-xs flex items-start">
+                                <i className="fa-solid fa-triangle-exclamation text-lg mr-3 mt-0.5"></i>
+                                <div>
+                                    <strong>Capacity Warning:</strong>
+                                    <p className="mt-1">
+                                        Avoid over-indexing on "Digital Ads". While scalable, they generate "noise" (unqualified leads) that consumes valuable advisor time. For a 2-man team, <strong>Revenue per Hour</strong> is the critical metric. Stick to high-probability channels.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </Modal>
+                </div>
+            );
+        };
+
+        const RiskAnalysis = ({ city, setCity }) => {
+            
+            const SWOT = {
+                strengths: [
+                    "Integrated 'CFO' Model (Mortgage + Wealth + Insurance)",
+                    "Specialized Tax Agility (IPPs, Corp Class Funds)",
+                    "Hyper-Local Intelligence (Postal Code Targeting)",
+                    "Lean Cost Structure vs. Bank Wealth Divisions"
+                ],
+                weaknesses: [
+                    "Brand Recognition Gap vs. Big 5 Banks",
+                    "Capacity Constraints (Key Person Risk)",
+                    "Aggressive CAC Assumptions ($2-$25/lead vs Industry $500)",
+                    "Heavy Reliance on Partner Referrals"
+                ],
+                opportunities: [
+                    "2026 Mortgage Renewal Wall (Brampton L6X/L6Y)",
+                    "Capital Gains Inclusion Rate (Tax Planning Wedge)",
+                    "'Over-Banked' Fatigue in Mass-Affluent Segment",
+                    "Regulatory Friction (OSFI) creating Niche Needs"
+                ],
+                threats: [
+                    "Housing Market Correction (High RE Exposure)",
+                    "Aggressive Retention Tactics by Incumbents (RBC/TD)",
+                    "OSFI Regulatory Tightening on HELOCs",
+                    "Margin Compression (Race to Zero Fees)"
+                ]
+            };
+
+            const RISKS = [
+                { 
+                    type: 'Execution', 
+                    name: 'Partner Channel Inertia', 
+                    prob: 'High (35%)', 
+                    impact: 'Severe (-40% Rev)', 
+                    mitigation: 'Implement standardized 20% referral fee agreement. Provide "Done-for-You" email marketing templates for partners to send to their lists to remove friction.' 
+                },
+                { 
+                    type: 'Execution', 
+                    name: 'CAC Assumption Variance', 
+                    prob: 'Medium (40%)', 
+                    impact: 'High (Budget)', 
+                    mitigation: 'Model assumes $25/lead (aggressive). Industry avg is $500. Mitigation: Cap daily ad spend at $50 until conversion data validates <$100 CPA. Pivot to organic referral if CPA exceeds $300.' 
+                },
+                { 
+                    type: 'Execution', 
+                    name: 'Conversion Rate Mean Reversion', 
+                    prob: 'High (60%)', 
+                    impact: 'High (Revenue)', 
+                    mitigation: 'Model assumes 1.3x-4x industry avg conversion. Mitigation: Obsessive tracking of "Lead-to-Meeting" ratio. If below 10%, retrain on sales script or refine lead qualification filters.' 
+                },
+                { 
+                    type: 'Execution', 
+                    name: 'Data Hygiene / Waste', 
+                    prob: 'High (50%)', 
+                    impact: 'Medium (Cost)', 
+                    mitigation: 'Direct Mail costs $4/unit. Risk of mailing to moved households. Protocol: Run 500-unit "Pilot Batches". If response <0.5%, scrub data against Land Registry before full rollout.' 
+                },
+                { 
+                    type: 'Structural', 
+                    name: 'Housing Market Correction', 
+                    prob: 'Medium (20%)', 
+                    impact: 'Severe (Brampton)', 
+                    mitigation: 'Brampton clients have 78% net worth in Real Estate. Mitigation: Aggressively diversify new assets into non-correlated Private Credit/Equity. Use Insurance as asset protection hedge.' 
+                },
+                { 
+                    type: 'Structural', 
+                    name: 'Regulatory / OSFI Tightening', 
+                    prob: 'Low (10%)', 
+                    impact: 'Moderate', 
+                    mitigation: 'Risk of HELOC LTV caps killing the "Smith Maneuver". Mitigation: Pivot marketing focus from "Leverage/Growth" to "Preservation/Estate Planning". Ensure AUM fees drive revenue, not transaction fees.' 
+                },
+                { 
+                    type: 'Execution', 
+                    name: 'Capacity Bottleneck', 
+                    prob: 'Medium (30%)', 
+                    impact: 'Service Quality', 
+                    mitigation: 'Marketing success >15 leads/mo breaks 2-man team. Protocol: Implement "Waitlist Strategy" to create exclusivity. Trigger hire of Junior Admin immediately upon hitting $4M Run Rate.' 
+                }
+            ];
+
+            return (
+                <div className="fade-in h-full flex flex-col">
+                    <div className="flex justify-between items-center mb-6 shrink-0">
+                        <div>
+                            <h2 className="text-xl font-bold text-slate-900">Risk & SWOT Analysis</h2>
+                            <p className="text-xs text-slate-500">Strategic Exposure & Mitigation Framework</p>
+                        </div>
+                        <CityToggle city={city} setCity={setCity} />
+                    </div>
+
+                    {/* Single Vertical Scrollable Area (Stacked Layout) */}
+                    <div className="flex-1 overflow-y-auto pr-2 pb-6 space-y-8">
+                        
+                        {/* TOP SECTION: SWOT Matrix */}
+                        <div>
+                            <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center">
+                                <i className="fa-solid fa-chess-board mr-2"></i> Strategic SWOT Matrix
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="bg-emerald-50/50 border border-emerald-100 p-4 rounded-lg flex flex-col h-full hover:border-emerald-300 transition-colors">
+                                    <h4 className="text-emerald-800 font-bold uppercase text-xs mb-3 flex items-center border-b border-emerald-200 pb-2">
+                                        <i className="fa-solid fa-dumbbell mr-2"></i> Strengths (Internal)
+                                    </h4>
+                                    <ul className="space-y-2 flex-1">
+                                        {SWOT.strengths.map((item, i) => (
+                                            <li key={i} className="flex items-start text-xs text-emerald-900 font-medium leading-snug">
+                                                <i className="fa-solid fa-check mt-0.5 mr-2 opacity-60 shrink-0"></i>{item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div className="bg-amber-50/50 border border-amber-100 p-4 rounded-lg flex flex-col h-full hover:border-amber-300 transition-colors">
+                                    <h4 className="text-amber-800 font-bold uppercase text-xs mb-3 flex items-center border-b border-amber-200 pb-2">
+                                        <i className="fa-solid fa-triangle-exclamation mr-2"></i> Weaknesses (Internal)
+                                    </h4>
+                                    <ul className="space-y-2 flex-1">
+                                        {SWOT.weaknesses.map((item, i) => (
+                                            <li key={i} className="flex items-start text-xs text-amber-900 font-medium leading-snug">
+                                                <i className="fa-solid fa-xmark mt-0.5 mr-2 opacity-60 shrink-0"></i>{item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div className="bg-blue-50/50 border border-blue-100 p-4 rounded-lg flex flex-col h-full hover:border-blue-300 transition-colors">
+                                    <h4 className="text-blue-800 font-bold uppercase text-xs mb-3 flex items-center border-b border-blue-200 pb-2">
+                                        <i className="fa-solid fa-lightbulb mr-2"></i> Opportunities (External)
+                                    </h4>
+                                    <ul className="space-y-2 flex-1">
+                                        {SWOT.opportunities.map((item, i) => (
+                                            <li key={i} className="flex items-start text-xs text-blue-900 font-medium leading-snug">
+                                                <i className="fa-solid fa-arrow-trend-up mt-0.5 mr-2 opacity-60 shrink-0"></i>{item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div className="bg-red-50/50 border border-red-100 p-4 rounded-lg flex flex-col h-full hover:border-red-300 transition-colors">
+                                    <h4 className="text-red-800 font-bold uppercase text-xs mb-3 flex items-center border-b border-red-200 pb-2">
+                                        <i className="fa-solid fa-shield-halved mr-2"></i> Threats (External)
+                                    </h4>
+                                    <ul className="space-y-2 flex-1">
+                                        {SWOT.threats.map((item, i) => (
+                                            <li key={i} className="flex items-start text-xs text-red-900 font-medium leading-snug">
+                                                <i className="fa-solid fa-fire mt-0.5 mr-2 opacity-60 shrink-0"></i>{item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* BOTTOM SECTION: Operational Risks (Stacked) */}
+                        <div>
+                            <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center border-t border-slate-200 pt-6 mt-2">
+                                <i className="fa-solid fa-clipboard-check mr-2"></i> Operational Risk Log
+                            </h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {RISKS.map((risk, idx) => (
+                                    <div key={idx} className="bg-white p-3 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all group h-full">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <div className="flex items-center gap-2">
+                                                <div className={`w-1 h-8 rounded-full ${risk.type === 'Execution' ? 'bg-indigo-500' : risk.type === 'Financial' ? 'bg-emerald-500' : 'bg-red-500'}`}></div>
+                                                <div>
+                                                    <h4 className="font-bold text-slate-800 text-xs leading-none">{risk.name}</h4>
+                                                    <span className="text-[10px] text-slate-400 uppercase tracking-wide">{risk.type} Risk</span>
+                                                </div>
+                                            </div>
+                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${risk.prob.includes('High') ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}`}>{risk.prob}</span>
+                                        </div>
+                                        
+                                        <div className="bg-slate-50 p-2 rounded border border-slate-100 mb-2 min-h-[40px]">
+                                            <p className="text-[10px] text-slate-500 font-bold uppercase mb-0.5">Mitigation Protocol</p>
+                                            <p className="text-xs text-slate-700 leading-snug">{risk.mitigation}</p>
+                                        </div>
+                                        
+                                        <div className="flex justify-end items-center text-[10px] text-slate-400 group-hover:text-indigo-500 transition-colors font-medium">
+                                            <span>Impact: {risk.impact}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Playbook = ({ city, setCity }) => {
+            const [activePhase, setActivePhase] = useState(1);
+
+            const PHASES = {
+                brampton: [
+                    {
+                        id: 1,
+                        title: "Phase 1: The 'Cash Damming' Wedge (Days 0-30)",
+                        objective: "Penetrate L6P/L6X by solving the 'High Tax, Low Liquidity' paradox.",
+                        focus: "Logistics Owners & Commuter Professionals",
+                        actions: [
+                            { task: "Data Extraction", detail: "Filter CRM for L6P business owners with >$500k Retained Earnings." },
+                            { task: "The Hook", detail: "Launch 'Passive Income Grind' email campaign. Script: 'Your GICs are destroying your Small Business Deduction.'" },
+                            { task: "Partner Setup", detail: "Onboard 2 Mortgage Brokers specialized in Readvanceable HELOCs (Manulife One/Scotia STEP)." },
+                            { task: "Sales Tool", detail: "Configure 'Smith Maneuver' calculator to show tax refund vs interest cost." }
+                        ],
+                        kpis: ["10 Discovery Meetings", "2 Active HELOC Applications", "$5M Pipeline Identified"],
+                        tools: ["T2 Tax Return Analyzer", "Readvanceable HELOC Term Sheet"]
+                    },
+                    {
+                        id: 2,
+                        title: "Phase 2: The 'Family CFO' Pivot (Days 31-60)",
+                        objective: "Expand Share of Wallet via Insurance & Intergenerational Planning.",
+                        focus: "L6Y Multi-Generational Households",
+                        actions: [
+                            { task: "Policy Audit", detail: "Review existing 'Mortgage Insurance' policies. Highlight non-convertibility/underwriting risks." },
+                            { task: "The Solution", detail: "Pitch 'Corporate Insured Retirement Plan' (CIRP) to business owners. Tax-free growth inside the corp." },
+                            { task: "Education", detail: "Host 'Generational Wealth Transfer' seminar at local community center (focus on cultural expectations of support)." },
+                            { task: "Referral Engine", detail: "Activate 'Spousal Referral' protocol. Meeting with the female financial decision-maker." }
+                        ],
+                        kpis: ["5 Insurance Applications", "3 Family RESP Consolidations", "1 CPA Referral Partnership"],
+                        tools: ["Corporate Insurance Illustration", "Family RESP Projection"]
+                    },
+                    {
+                        id: 3,
+                        title: "Phase 3: The 'Private Pension' Scale (Days 61-90)",
+                        objective: "Consolidate Assets & Scale via Alternative Investments.",
+                        focus: "L6Z Retirees & Business Exits",
+                        actions: [
+                            { task: "Yield Hunt", detail: "Identify clients holding >$100k in GICs. Pitch Private Credit (9% yield) as the 'Pension Replacement'." },
+                            { task: "Debt Cleanup", detail: "Finalize all Smith Maneuver implementations. Ensure interest deductibility is tracked for tax season." },
+                            { task: "Scale", detail: "Launch 'Retirement Income' digital ads targeting L6Z postal codes." },
+                            { task: "Client Review", detail: "90-Day 'Net Worth Progress' review. Show the increase in liquid assets vs day 1." }
+                        ],
+                        kpis: ["$2M New AUM", "20% Allocation to Private Credit", "100% Retention of Phase 1 Clients"],
+                        tools: ["Private Credit Fund Fact Sheet", "T1 Adjustment Letter"]
+                    }
+                ],
+                mississauga: [
+                    {
+                        id: 1,
+                        title: "Phase 1: The 'Tax Alpha' Audit (Days 0-30)",
+                        objective: "Displace Incumbents by exposing tax inefficiencies in L5M/L5H.",
+                        focus: "Medical Professionals & Senior Execs",
+                        actions: [
+                            { task: "Portfolio Forensic", detail: "Audit current non-reg portfolios. Calculate 'After-Tax Real Return' (Return - Inflation - Tax)." },
+                            { task: "The Hook", detail: "Contact L5M Doctors: 'You are paying 53% tax on your bond yield. Let's fix the structure, not just the product.'" },
+                            { task: "Structure", detail: "Introduce Corporate Class Funds to convert interest income into capital gains." },
+                            { task: "Network", detail: "Coffee meetings with 3 Tax Lawyers specializing in Medical Professional Corporations." }
+                        ],
+                        kpis: ["5 Portfolio Audits Completed", "$10M Assets Reviewed", "1 Lawyer Partnership"],
+                        tools: ["Morningstar Tax Cost Ratio Report", "Corporate Class One-Pager"]
+                    },
+                    {
+                        id: 2,
+                        title: "Phase 2: The 'Estate Freeze' Lock (Days 31-60)",
+                        objective: "Secure Intergenerational Assets via Trust Structures.",
+                        focus: "L5E (Lorne Park) Business Owners (55+)",
+                        actions: [
+                            { task: "Valuation", detail: "Identify business owners with OpCos >$5M value. Discuss 'Capital Gains Exposure' on death." },
+                            { task: "The Solution", detail: "Propose Section 85 Estate Freeze. Lock in value, pass future growth to Family Trust." },
+                            { task: "Event", detail: "Private Dinner: 'The 100-Year Plan'. No pitch, just tax strategy. Invite top 10 prospects." },
+                            { task: "Insurance", detail: "Implement Joint Last-to-Die Whole Life policy to cover the frozen tax liability." }
+                        ],
+                        kpis: ["2 Estate Freeze Engagements", "$50k Insurance Premium", "Exclusive Dinner Execution"],
+                        tools: ["Estate Freeze Flowchart", "JLTD Insurance Quote"]
+                    },
+                    {
+                        id: 3,
+                        title: "Phase 3: The 'Endowment' Allocation (Days 61-90)",
+                        objective: "Deploy Capital into Institutional Alternatives.",
+                        focus: "High Liquidity Households ($2M+ Investable)",
+                        actions: [
+                            { task: "The Pivot", detail: "Move cash/bonds into Private Equity/Infrastructure. Pitch: 'Invest like the CPP'." },
+                            { task: "Consolidation", detail: "Request transfer of 'orphan' accounts at banks to consolidate under the new Family Trust structure." },
+                            { task: "Philanthropy", detail: "Introduce Donor Advised Funds (DAF) for immediate tax credits on appreciated securities." },
+                            { task: "Review", detail: "Family Office Review meeting. coordinate with their Accountant and Lawyer." }
+                        ],
+                        kpis: ["$5M New AUM", "30% Alts Adoption", "Full 'Family Office' Mandate"],
+                        tools: ["Private Equity Pitch Deck", "Donor Advised Fund Guide"]
+                    }
+                ]
+            };
+
+            const currentPlan = PHASES[city];
+
+            return (
+                <div className="fade-in max-w-6xl mx-auto w-full flex flex-col pb-12">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 shrink-0">
+                        <div>
+                            <h2 className="text-2xl font-bold text-slate-900">Operator Playbook</h2>
+                            <p className="text-sm text-slate-500">90-Day Tactical Execution Roadmap</p>
+                        </div>
+                        <CityToggle city={city} setCity={setCity} />
+                    </div>
+
+                    <div className="flex flex-col gap-6">
+                        {/* Main Timeline Column */}
+                        <div className="w-full flex flex-col bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden h-[65vh] min-h-[500px]">
+                            {/* Phase Tabs - UPDATED: Consistent Borders on Desktop & Darker Colors */}
+                            <div className="flex border-b border-slate-200 bg-slate-50 shrink-0 overflow-x-auto no-scrollbar gap-3 p-3 snap-x items-center">
+                                {currentPlan.map((phase) => (
+                                    <button
+                                        key={phase.id}
+                                        onClick={() => setActivePhase(phase.id)}
+                                        className={`flex-none w-[42vw] md:flex-1 md:w-auto py-3 px-2 md:py-4 md:px-6 text-xs md:text-sm font-bold uppercase tracking-wide transition-all whitespace-nowrap rounded-xl border-2 snap-start ${
+                                            activePhase === phase.id
+                                            ? 'bg-white text-indigo-900 border-indigo-900 shadow-md z-10 scale-[1.02]'
+                                            : 'bg-white text-slate-500 border-slate-300 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-700'
+                                        }`}
+                                    >
+                                        <div className="flex items-center justify-center gap-2">
+                                            {/* Mobile: Left Arrow (shows on Phase 2 & 3) */}
+                                            <span className={`md:hidden text-indigo-800 text-[10px] transition-all duration-300 ${activePhase === phase.id && phase.id > 1 ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 w-0 overflow-hidden'}`}>
+                                                <i className="fa-solid fa-chevron-left"></i>
+                                            </span>
+                                            
+                                            <span>Phase {phase.id}</span>
+                                            
+                                            {/* Mobile: Right Arrow (shows on Phase 1 & 2) */}
+                                            <span className={`md:hidden text-indigo-800 text-[10px] transition-all duration-300 ${activePhase === phase.id && phase.id < 3 ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2 w-0 overflow-hidden'}`}>
+                                                <i className="fa-solid fa-chevron-right"></i>
+                                            </span>
+                                        </div>
+                                    </button>
+                                ))}
+                                {/* Ghost Element to add padding at the end of scroll on mobile */}
+                                <div className="w-2 flex-none md:hidden"></div>
+                            </div>
+
+                            {/* Phase Content */}
+                            <div className="flex-1 overflow-y-auto p-6 md:p-8">
+                                {currentPlan.map((phase) => (
+                                    <div key={phase.id} className={activePhase === phase.id ? "block pop-in" : "hidden"}>
+                                        <div className="flex justify-between items-start mb-6">
+                                            <div>
+                                                <h3 className="text-2xl font-bold text-slate-900 mb-2">{phase.title}</h3>
+                                                <div className="flex items-center text-sm text-slate-500 font-medium">
+                                                    <span className="bg-indigo-100 text-indigo-800 px-2 py-1 rounded text-xs font-bold uppercase mr-3">{phase.focus}</span>
+                                                    <span><i className="fa-solid fa-bullseye mr-2 text-red-500"></i> {phase.objective}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-8">
+                                            {/* Action Checklist */}
+                                            <div>
+                                                <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center">
+                                                    <i className="fa-solid fa-list-check mr-2"></i> Execution Checklist
+                                                </h4>
+                                                <div className="space-y-3">
+                                                    {phase.actions.map((action, idx) => (
+                                                        <div key={idx} className="flex items-start p-4 bg-slate-50 rounded-lg border border-slate-100 group hover:border-indigo-200 transition-colors">
+                                                            <div className="shrink-0 w-6 h-6 rounded-full border-2 border-slate-300 mr-4 mt-0.5 group-hover:border-indigo-500 flex items-center justify-center">
+                                                                <div className="w-3 h-3 rounded-full bg-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                                            </div>
+                                                            <div>
+                                                                <h5 className="text-sm font-bold text-slate-900">{action.task}</h5>
+                                                                <p className="text-sm text-slate-600 mt-1">{action.detail}</p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Tools & KPIs Grid */}
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div className="bg-emerald-50 p-5 rounded-xl border border-emerald-100">
+                                                    <h4 className="text-xs font-bold text-emerald-800 uppercase mb-3 flex items-center"><i className="fa-solid fa-trophy mr-2"></i> Success Metrics (KPIs)</h4>
+                                                    <ul className="space-y-2">
+                                                        {phase.kpis.map((kpi, i) => (
+                                                            <li key={i} className="flex items-center text-sm text-emerald-900 font-medium">
+                                                                <i className="fa-solid fa-check text-emerald-500 mr-2 text-xs"></i> {kpi}
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                                <div className="bg-blue-50 p-5 rounded-xl border border-blue-100">
+                                                    <h4 className="text-xs font-bold text-blue-800 uppercase mb-3 flex items-center"><i className="fa-solid fa-toolbox mr-2"></i> Required Tools</h4>
+                                                    <ul className="space-y-2">
+                                                        {phase.tools.map((tool, i) => (
+                                                            <li key={i} className="flex items-center text-sm text-blue-900 font-medium">
+                                                                <i className="fa-solid fa-file-pdf text-blue-400 mr-2"></i> {tool}
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Guardrails: Stacked Below */}
+                        <div className="w-full">
+                            <div className="bg-slate-900 text-white p-6 rounded-xl shadow-lg">
+                                <h4 className="font-bold text-sm uppercase tracking-wide mb-4 flex items-center text-amber-400">
+                                    <i className="fa-solid fa-shield-halved mr-2"></i> Compliance Guardrails
+                                </h4>
+                                <ul className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-slate-300">
+                                    <li className="flex items-start">
+                                        <i className="fa-solid fa-ban text-red-500 mt-1 mr-3 shrink-0"></i>
+                                        <span><strong>No Scraping:</strong> Do not scrape individual LinkedIn profiles for cold outreach. Use Sales Navigator filters only.</span>
+                                    </li>
+                                    <li className="flex items-start">
+                                        <i className="fa-solid fa-triangle-exclamation text-amber-500 mt-1 mr-3 shrink-0"></i>
+                                        <span><strong>Projections:</strong> Ensure "Hypothetical Returns" disclaimer is on all Private Equity collateral.</span>
+                                    </li>
+                                    <li className="flex items-start">
+                                        <i className="fa-solid fa-user-lock text-blue-400 mt-1 mr-3 shrink-0"></i>
+                                        <span><strong>Privacy:</strong> Encrypt all T2/T1 tax returns received via email. Use secure portal only.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('exec');
+            const [activeCity, setActiveCity] = useState('brampton');
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+            const renderContent = () => {
+                switch(activeTab) {
+                    case 'exec': return <ExecutiveSnapshot city={activeCity} setCity={setActiveCity} />;
+                    case 'map': return <PostalMap city={activeCity} setCity={setActiveCity} />;
+                    case 'drill': return <DrillDown city={activeCity} setCity={setActiveCity} />;
+                    case 'matrix': return <StrategyMatrix city={activeCity} setCity={setActiveCity} />;
+                    case 'sim': return <Simulator city={activeCity} setCity={setActiveCity} />;
+                    case 'risk': return <RiskAnalysis city={activeCity} setCity={setActiveCity} />;
+                    case 'playbook': return <Playbook city={activeCity} setCity={setActiveCity} />;
+                    default: return <ExecutiveSnapshot city={activeCity} setCity={setActiveCity} />;
+                }
+            };
+
+            return (
+                <div className="flex h-screen bg-slate-50">
+                    <div className="fixed top-0 w-full md:hidden bg-slate-900 text-white p-4 z-40 flex items-center shadow-md">
+                        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="mr-4 text-slate-300 hover:text-white transition-colors">
+                            <i className="fa-solid fa-bars text-xl"></i>
+                        </button>
+                        <div className="font-bold text-lg tracking-tight">AD Wealth Playbook</div>
+                    </div>
+                    <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} />
+                    <main className="flex-1 overflow-auto pt-16 md:pt-0">
+                        <div className="p-4 md:p-8 max-w-7xl mx-auto min-h-full flex flex-col">
+                            <div className="flex-1">
+                                {renderContent()}
+                            </div>
+                            
+                            {/* Footer */}
+                            <footer className="mt-12 py-8 border-t border-slate-200">
+                                <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500">
+                                    <div className="text-center md:text-left">
+                                        <p className="font-bold text-slate-700">Copyright 2026 All Rights Reserved Ryan Elcock</p>
+                                    </div>
+                                    <div className="bg-slate-100 px-3 py-2 rounded-lg border border-slate-200 text-xs flex items-center">
+                                        <i className="fa-solid fa-circle-info mr-2 text-indigo-400"></i>
+                                        Disclaimer: This simulation is for educational purposes only.
+                                    </div>
+                                </div>
+                            </footer>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
